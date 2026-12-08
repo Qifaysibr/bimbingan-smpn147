@@ -1,0 +1,6 @@
+config/db.properties
+build/
+target/
+out/
+*.class
+lib/*.jar

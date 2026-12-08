@@ -1,0 +1,4 @@
+db.url=jdbc:postgresql://db.xxxxxxxxxxxx.supabase.co:5432/postgres
+db.user=postgres
+db.password=ganti-dengan-password-anda
+db.connectTimeout=10

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Action Run/Debug/Profile untuk NetBeans pada proyek Maven.
+  Tanpa berkas ini NetBeans mengirim "${packageClassName}" kosong sehingga
+  muncul galat "ClassNotFoundException: ${packageClassName}".
+-->
+<actions>
+    <action>
+        <actionName>run</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.6.3:exec</goal>
+        </goals>
+        <properties>
+            <exec.vmArgs></exec.vmArgs>
+            <exec.args>-classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
+            <exec.executable>java</exec.executable>
+            <exec.classpathScope>runtime</exec.classpathScope>
+            <exec.mainClass>com.smpn147.bimbingan.App</exec.mainClass>
+            <exec.appArgs></exec.appArgs>
+            <exec.workingdir>${project.basedir}</exec.workingdir>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>debug</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.6.3:exec</goal>
+        </goals>
+        <properties>
+            <exec.vmArgs>-agentlib:jdwp=transport=dt_socket,server=n,address=${jpda.address}</exec.vmArgs>
+            <exec.args>-classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
+            <exec.executable>java</exec.executable>
+            <exec.classpathScope>runtime</exec.classpathScope>
+            <exec.mainClass>com.smpn147.bimbingan.App</exec.mainClass>
+            <exec.appArgs></exec.appArgs>
+            <jpda.listen>true</jpda.listen>
+            <exec.workingdir>${project.basedir}</exec.workingdir>
+        </properties>
+    </action>
+
+    <action>
+        <actionName>profile</actionName>
+        <packagings>
+            <packaging>jar</packaging>
+        </packagings>
+        <goals>
+            <goal>process-classes</goal>
+            <goal>org.codehaus.mojo:exec-maven-plugin:3.6.3:exec</goal>
+        </goals>
+        <properties>
+            <exec.args>-classpath %classpath ${exec.mainClass} ${exec.appArgs}</exec.args>
+            <exec.executable>java</exec.executable>
+            <exec.classpathScope>runtime</exec.classpathScope>
+            <exec.mainClass>com.smpn147.bimbingan.App</exec.mainClass>
+            <exec.appArgs></exec.appArgs>
+            <exec.workingdir>${project.basedir}</exec.workingdir>
+        </properties>
+    </action>
+</actions>
