@@ -9,8 +9,9 @@ import javax.swing.UIManager;
 /**
  * Titik masuk Aplikasi Bimbingan Siswa SMPN 147.
  *
- * <p>Aplikasi memakai Java Swing dan database PostgreSQL (Supabase).
- * Konfigurasi koneksi dibaca dari {@code config/db.properties}.</p>
+ * <p>Aplikasi memakai Java Swing dan PostgreSQL (Neon). Konfigurasi koneksi
+ * dibaca dari {@code .env.local} (hasil {@code neon deploy}) atau
+ * {@code config/db.properties}.</p>
  */
 public final class App {
 

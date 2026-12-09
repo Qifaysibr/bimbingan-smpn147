@@ -11,13 +11,14 @@ import java.util.List;
 /**
  * Autentikasi pengguna.
  *
- * <p>Kata sandi tidak disimpan pada tabel aplikasi. Verifikasi dilakukan terhadap
- * {@code auth.users} milik Supabase Auth memakai fungsi {@code crypt()} (pgcrypto),
- * lalu role diambil dari {@code public.tb_user}.</p>
+ * <p>Kata sandi disimpan sebagai hash bcrypt pada {@code public.tb_akun}
+ * (dibuat oleh pgcrypto {@code crypt()/gen_salt('bf')}). Verifikasi dilakukan di
+ * sisi database dengan membandingkan hash, sehingga kata sandi tidak pernah
+ * dibaca atau disimpan aplikasi dalam bentuk teks biasa.</p>
  */
 public final class AuthService {
 
-    /** Hasil login yang gagal karena kredensial, bukan karena gangguan teknis. */
+    /** Login gagal karena kredensial, bukan karena gangguan teknis. */
     public static class LoginGagalException extends RuntimeException {
 
         public LoginGagalException(String message) {
@@ -33,17 +34,18 @@ public final class AuthService {
             throw new LoginGagalException("Email dan kata sandi wajib diisi.");
         }
         String sql = """
-                select u.id_user::text as id_user,
+                select u.id_akun::text as id_akun,
                        coalesce(u.username, split_part(a.email, '@', 1)) as username,
                        u.role::text as role,
                        g.nama_guru,
                        g.id_guru
-                  from auth.users a
-                  join public.tb_user u on u.id_user = a.id
+                  from public.tb_akun a
+                  join public.tb_user u on u.id_akun = a.id_akun
                   join public.tb_guru g on g.id_guru = u.id_guru
                  where lower(a.email) = lower(?)
+                   and a.status_akun = 'AKTIF'
                    and u.status_akun = 'AKTIF'
-                   and a.encrypted_password = extensions.crypt(?, a.encrypted_password)
+                   and a.password_hash = crypt(?, a.password_hash)
                  limit 1
                 """;
         List<Object[]> hasil = Db.rows(sql, email.trim(), password);
@@ -52,41 +54,54 @@ public final class AuthService {
                     "Email atau kata sandi salah, atau akun tidak aktif.");
         }
         Object[] r = hasil.get(0);
-        return new Pengguna(
+        Pengguna pengguna = new Pengguna(
                 (String) r[0],
                 (String) r[1],
                 (String) r[2],
                 (String) r[3],
                 ((Number) r[4]).longValue());
+        catatMasuk(pengguna.idAkun());
+        return pengguna;
+    }
+
+    private static void catatMasuk(String idAkun) {
+        try {
+            Db.exec("update public.tb_akun set terakhir_masuk = now() where id_akun = ?::uuid",
+                    idAkun);
+        } catch (RuntimeException ignored) {
+            // Pencatatan waktu masuk bersifat informatif; kegagalan tidak menggagalkan login.
+        }
     }
 
     /** Jumlah akun aktif yang terdaftar (untuk pesan bantuan di halaman login). */
     public static long jumlahAkunAktif() {
-        return Db.count("select count(*) from public.tb_user where status_akun = 'AKTIF'");
+        return Db.count("select count(*) from public.tb_akun where status_akun = 'AKTIF'");
     }
 
-    /** Ubah kata sandi pengguna (hash bcrypt baru dibuat oleh pgcrypto). */
-    public static void ubahKataSandi(String idUser, String sandiBaru) {
+    /** Ubah kata sandi pengguna; hash bcrypt baru dibuat oleh pgcrypto. */
+    public static void ubahKataSandi(String idAkun, String sandiBaru) {
         if (sandiBaru == null || sandiBaru.length() < 6) {
             throw new IllegalArgumentException("Kata sandi minimal 6 karakter.");
         }
         try (Connection con = Db.open();
-             PreparedStatement ps = con.prepareStatement(
-                     "update auth.users set encrypted_password = extensions.crypt(?, "
-                             + "extensions.gen_salt('bf')), updated_at = now() where id = ?::uuid")) {
+             PreparedStatement ps = con.prepareStatement("""
+                     update public.tb_akun
+                        set password_hash = crypt(?, gen_salt('bf'))
+                      where id_akun = ?::uuid
+                     """)) {
             ps.setString(1, sandiBaru);
-            ps.setString(2, idUser);
+            ps.setString(2, idAkun);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new Db.DbException(Db.pesanRamah(e), e);
         }
     }
 
-    /** Cek apakah sebuah email terdaftar (dipakai saat memilih akun contoh). */
+    /** Cek apakah sebuah email terdaftar. */
     public static boolean emailTerdaftar(String email) {
         try (Connection con = Db.open();
              PreparedStatement ps = con.prepareStatement(
-                     "select 1 from auth.users where lower(email) = lower(?) limit 1")) {
+                     "select 1 from public.tb_akun where email = ?::citext limit 1")) {
             ps.setString(1, email);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();

@@ -1,6 +1,9 @@
 config/db.properties
+.env
+.env.local
 build/
 target/
 out/
 *.class
 lib/*.jar
+node_modules/

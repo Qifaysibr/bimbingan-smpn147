@@ -1,12 +1,11 @@
 # Aplikasi Bimbingan Siswa SMPN 147
 
-Aplikasi desktop **Java Swing + PostgreSQL (Supabase)** untuk bimbingan konseling
-sekolah: data siswa, kelas, guru, pencatatan perilaku, bimbingan, sosiometri,
-diagram hubungan sosial, dan laporan.
+Aplikasi desktop **Java Swing + Neon Postgres** untuk bimbingan konseling sekolah:
+data siswa, kelas, guru, pencatatan perilaku, bimbingan, sosiometri, diagram
+hubungan sosial, dan laporan.
 
-Proyek ini adalah **gabungan tiga proyek terpisah** yang sebelumnya dibuat
-sendiri-sendiri dengan NetBeans, disatukan menjadi satu aplikasi yang berjalan
-tanpa error.
+Proyek ini adalah gabungan tiga proyek NetBeans terpisah, dan database-nya
+**sudah dimigrasikan dari Supabase ke Neon** (PostgreSQL 18).
 
 ---
 
@@ -14,186 +13,187 @@ tanpa error.
 
 | Bagian | Keterangan |
 | --- | --- |
-| Build | `./build.sh` (javac) atau `mvn package` (Maven NetBeans) |
-| Database | Supabase PostgreSQL, 16 tabel, 32 policy RLS, trigger validasi sosiometri |
-| Login | Terverifikasi ke `auth.users` (bcrypt) + role dari `tb_user` |
+| Build | `npm run build` -> `./build.sh` (javac), atau `mvn package` |
+| Database | Neon Postgres 18, project `snowy-tooth-45801020`, branch `production`, database `neondb` |
+| Skema | 18 tabel + trigger validasi sosiometri + view rekap |
+| Login | bcrypt (pgcrypto) pada `public.tb_akun`, role dari `public.tb_user` |
+| Koneksi aplikasi | `DATABASE_URL` (endpoint **pooled** `-pooler`) dari `.env.local` |
+| Migrasi skema | `DATABASE_URL_UNPOOLED` (endpoint **direct**) |
 | Halaman | 10 halaman aktif, semuanya membaca/menulis database |
-| Uji otomatis | `./uji-semua.sh` -> 22 uji CRUD, 3 role, audit tata letak |
+| Uji otomatis | `npm test` -> 22 uji CRUD, 3 role, audit 10 halaman |
 
 ---
 
 ## 2. Menjalankan
 
-### Persiapan sekali jalan
+### Persiapan (sekali)
 
 ```bash
-# 1. Driver JDBC (kalau folder lib/ kosong)
-./unduh-dependensi.sh
-
-# 2. Isi kredensial Supabase
-cp config/db.properties.example config/db.properties
-#   lalu edit config/db.properties (host, user, password)
-
-# 3. Skema + data demo (jalankan berurutan di Supabase SQL Editor
-#    atau lewat psql)
-psql "$SUPABASE_URL" -f sql/01_schema.sql
-psql "$SUPABASE_URL" -f sql/02_seed_demo.sql
-psql "$SUPABASE_URL" -f sql/03_rls_policies.sql
+./unduh-dependensi.sh      # driver JDBC PostgreSQL ke lib/
+neon deploy                # menarik DATABASE_URL dkk ke .env.local
+npm run db:migrate         # skema + data demo ke Neon (pakai koneksi direct)
 ```
 
 ### Menjalankan aplikasi
 
 ```bash
-./build.sh
-./run.sh
+npm run build
+npm start                  # atau ./run.sh
 ```
 
-Dari NetBeans: **File > Open Project** pada folder ini (pom.xml terdeteksi),
-lalu Run Project (F6). Berkas `nbactions.xml` sudah menyimpan main class
-`com.smpn147.bimbingan.App`, sehingga tombol Run langsung bekerja. Bila NetBeans
-masih memakai konfigurasi lama, klik kanan proyek > **Run** sekali lagi, atau
-**Set Project Configuration > Customize** untuk memeriksa Main Class.
+Dari NetBeans: **File > Open Project** pada folder ini, lalu Run Project (F6).
+`nbactions.xml` sudah menyimpan main class `com.smpn147.bimbingan.App`.
 
-Akun demo (dibuat oleh `sql/02_seed_demo.sql`):
+Akun demo (dibuat `sql/02_seed_demo.sql`):
 
 | Email | Kata sandi | Role | Menu yang dibatasi |
 | --- | --- | --- | --- |
-| admin@bimbingan.test | admin123 | ADMIN | tidak ada |
-| rina@bimbingan.test | bk12345 | GURU_BK | tidak ada |
+| admin@bimbingan.test | admin123 | ADMIN | - |
+| rina@bimbingan.test | bk12345 | GURU_BK | - |
 | siti@bimbingan.test | wali12345 | WALI_KELAS | Data Guru, Bimbingan Siswa |
 
-> Ganti kata sandi akun demo sebelum dipakai di sekolah
-> (Supabase Dashboard > Authentication, atau lewat `AuthService.ubahKataSandi`).
+> Ganti kata sandi akun demo sebelum dipakai di sekolah, misalnya
+> `update tb_akun set password_hash = crypt('sandi-baru', gen_salt('bf')) where email = '...';`
 
 ---
 
-## 3. Fitur per halaman
+## 3. Konfigurasi koneksi
+
+Aplikasi mencari konfigurasi berurutan:
+
+1. system property `-Dbimbingan.config=/path/db.properties`
+2. environment variable `DATABASE_URL`
+3. berkas `.env.local` atau `.env` (hasil `neon deploy`)
+4. environment variable `SUPABASE_DB_URL` (kompatibilitas versi lama)
+5. berkas `config/db.properties` atau `db.properties`
+
+Nilai yang dipakai:
+
+| Variabel | Kegunaan |
+| --- | --- |
+| `DATABASE_URL` | koneksi pooled (`...-pooler...`), dipakai aplikasi sehari-hari |
+| `DATABASE_URL_UNPOOLED` | koneksi langsung, untuk migrasi/`pg_dump` |
+| `NEON_BRANCH`, `NEON_BRANCH_ID` | informasi branch Neon |
+
+Menurut panduan Neon: endpoint **pooled** untuk aplikasi yang membuka koneksi
+pendek berulang, endpoint **direct** untuk DDL/migrasi. URI `postgresql://`
+otomatis diubah aplikasi menjadi `jdbc:postgresql://` dan `sslmode=require`
+ditambahkan bila belum ada.
+
+`.env.local` dan `config/db.properties` **tidak di-commit** (lihat `.gitignore`).
+
+---
+
+## 4. Fitur per halaman
 
 | Menu | Isi |
 | --- | --- |
-| **Dashboard** | 5 kartu statistik, catatan perilaku terbaru, jumlah siswa per kelas, siswa perlu perhatian |
+| **Dashboard** | 5 kartu statistik, catatan perilaku terbaru, siswa per kelas, siswa perlu perhatian |
 | **Data Siswa** | CRUD siswa + penempatan kelas per tahun ajaran, pencarian, dialog detail (profil, perilaku, bimbingan, sosiometri) |
 | **Data Kelas** | CRUD kelas, wali kelas, tahun ajaran; kelas dengan siswa aktif tidak bisa dihapus |
 | **Data Guru** | CRUD guru/tenaga kependidikan (NIP unik, status aktif) |
-| **Status Perilaku** | Master kategori POSITIF / PEMANTAUAN, bisa dinonaktifkan |
+| **Status Perilaku** | Master kategori POSITIF / PEMANTAUAN |
 | **Pencatatan Perilaku** | Input catatan perilaku + filter kelas/kategori/pencarian |
 | **Bimbingan Siswa** | Sesi konseling (rahasia), nomor otomatis `BIM-YYYY-NNN`, hanya Admin & Guru BK |
-| **Sosiometri** | CRUD kegiatan + pertanyaan, ubah status DRAFT/BERLANGSUNG/SELESAI, rekap "dipilih sebanyak" |
+| **Sosiometri** | CRUD kegiatan + pertanyaan, ubah status, rekap "dipilih sebanyak" |
 | **Diagram Sosiometri** | Diagram jaringan dari data sungguhan, zoom, cetak, ekspor PNG |
 | **Laporan** | Filter kelas/kategori/tanggal, ringkasan, cetak tabel, ekspor CSV |
 
-Keamanan data:
+Keamanan:
 
-- Kata sandi tidak pernah disimpan di tabel aplikasi; verifikasi memakai hash
-  bcrypt pada `auth.users` (fungsi `crypt()` dari pgcrypto).
-- Catatan konseling (`tb_bimbingan`) hanya untuk ADMIN dan GURU_BK; menu
-  disembunyikan untuk WALI_KELAS dan policy RLS menolak aksesnya.
-- Semua query memakai `PreparedStatement` (aman dari SQL injection).
+- Kata sandi hanya tersimpan sebagai hash bcrypt (`pgcrypto`), tidak pernah di tabel aplikasi sebagai teks biasa.
+- Catatan konseling hanya untuk ADMIN dan GURU_BK; menu disembunyikan untuk WALI_KELAS.
+- Semua query memakai `PreparedStatement`.
 
 ---
 
-## 4. Struktur proyek
+## 5. Struktur proyek
 
 ```
 bimbingan-smpn147/
-├── build.sh                     # kompilasi tanpa Maven
-├── run.sh                       # jalankan aplikasi
-├── uji-semua.sh                 # build + 4 rangkaian uji
-├── unduh-dependensi.sh          # unduh driver PostgreSQL ke lib/
-├── pom.xml                      # Maven (opsional, untuk NetBeans/CI)
-├── config/
-│   ├── db.properties.example    # contoh konfigurasi koneksi
-│   └── db.properties            # kredensial asli (jangan di-commit)
+├── .neon                        # tautan project/branch Neon (bukan rahasia)
+├── neon.ts                      # konfigurasi layanan Neon (dibuat neon init)
+├── package.json                 # skrip npm: build/start/test/db:migrate
+├── .env.local                   # DATABASE_URL dkk (TIDAK di-commit)
+├── build.sh / run.sh / uji-semua.sh / unduh-dependensi.sh
+├── pom.xml / nbactions.xml      # Maven + action Run NetBeans
 ├── lib/postgresql-42.7.4.jar    # driver JDBC
 ├── sql/
-│   ├── 01_schema.sql            # skema Supabase (16 tabel, trigger, view)
-│   ├── 02_seed_demo.sql         # data contoh + 3 akun demo
-│   └── 03_rls_policies.sql      # 32 policy RLS per role
+│   ├── 01_schema.sql            # skema Neon (18 tabel, trigger, view)
+│   ├── 02_seed_demo.sql         # data contoh + 3 akun (bcrypt)
+│   └── arsip-supabase/          # skema RLS versi Supabase (referensi)
 ├── docs/tangkapan/              # tangkapan layar tiap halaman
-├── tools/                       # alat uji & dokumentasi
-│   ├── DbCrudTest.java          # uji insert/update/delete semua DAO
-│   ├── RoleTest.java            # uji login + hak akses menu
-│   ├── UiAudit.java             # audit ukuran kartu & tabel
-│   └── CapturePages.java        # render halaman ke PNG
+├── tools/                       # DbCrudTest, RoleTest, UiAudit, CapturePages
 └── src/main/java/com/smpn147/bimbingan/
     ├── App.java                 # titik masuk
-    ├── auth/                    # Session, AuthService (login Supabase)
-    ├── config/                  # AppConfig (baca db.properties)
+    ├── auth/                    # AuthService (bcrypt), Session
+    ├── config/                  # AppConfig (.env.local / db.properties)
     ├── db/                      # Db (koneksi, query, transaksi, pesan galat)
-    ├── model/                   # record: Guru, Siswa, Kelas, Bimbingan, ...
-    ├── dao/                     # 8 DAO: Guru, Siswa, Kelas, Referensi,
-    │                            #   CatatanPerilaku, Bimbingan, Sosiometri, Dashboard
-    ├── forms/
-    │   ├── LoginForm.java       # halaman masuk
-    │   ├── MainShell.java       # sidebar + header + area konten
-    │   └── pages/               # 10 halaman + CrudPageSupport + detail siswa
-    └── ui/                      # tema, ikon, kartu, tabel, diagram, tombol
+    ├── model/                   # record domain
+    ├── dao/                     # 8 DAO
+    ├── forms/                   # LoginForm, MainShell, pages/
+    └── ui/                      # tema, ikon, kartu, diagram
 ```
 
 ---
 
-## 5. Asal-usul: tiga proyek yang digabung
+## 6. Migrasi Supabase -> Neon: apa yang berubah
 
-| Proyek asli | Yang diambil | Menjadi |
-| --- | --- | --- |
-| `Aplikasi bimbingan siswa -clear-GUI` (Maven) | Tema warna, ikon SVG, kartu, sidebar, header, `GraphPanel`, pola halaman sosiometri/diagram/laporan/detail siswa | `ui/*`, `forms/pages/SosiometriPage`, `DiagramPage`, `LaporanPage`, `SiswaDetailDialog` |
-| `sekolah/` (Ant, MySQL) | Form `Login`, `FormDasboard`, `FormDataKelas`, `FormDataSiswa`, logika CRUD pada `chat.txt` | `LoginForm`, `MainShell`, `KelasPage`, `SiswaPage`, seluruh `dao/*` |
-| 4 form `kkp.smpn147` (`FormDataGuru`, `FormStatusPerilaku`, `FormPencatatanPerilaku`, `FormBimbinganSiswa`) | Struktur isian tiap form (field, urutan, label) | `GuruPage`, `StatusPerilakuPage`, `PencatatanPage`, `BimbinganPage` |
+| Supabase | Neon |
+| --- | --- |
+| Supabase Auth (`auth.users`, `extensions.crypt`) | `public.tb_akun` (`email` citext, `password_hash` bcrypt) + `tb_user.id_akun` |
+| `extensions.crypt(...)` | `crypt(...)` / `gen_salt('bf')` dari pgcrypto di schema `public` |
+| 32 policy RLS + `auth.uid()` | tanpa RLS: satu peran server `neondb_owner`, batasan role di aplikasi |
+| `SUPABASE_DB_URL` | `DATABASE_URL` (pooled) + `DATABASE_URL_UNPOOLED` (direct) |
+| password di config manual | `.env.local` hasil `neon deploy` |
 
-Perubahan penting dari versi asli:
-
-1. **Semua form ditulis ulang sebagai kode Java biasa** (bukan `.form` GUI
-   Builder) agar konsisten satu tema dan tidak rusak saat NetBeans meregenerasi
-   kode. Komponen dan alur kerja tetap sama.
-2. **Data dummy diganti database Supabase**, mengikuti `supabase_schema_bimbingan_siswa_smpn147.sql`.
-3. **Login nyata** memakai Supabase Auth + `tb_user`; sebelumnya form Login belum
-   punya logika apa pun.
-4. **`Koneksi.java` MySQL diganti `Db.java`** yang membaca kredensial dari file
-   konfigurasi, memberi pesan galat yang mudah dipahami, dan mendukung transaksi.
-
-Proyek asli tidak diubah dan tetap berada di folder induk sebagai arsip.
+Skema logis lainnya (tabel, trigger validasi sosiometri, view `vw_hasil_sosiometri`)
+tetap sama. Berkas Supabase lama disimpan di `sql/arsip-supabase/`.
 
 ---
 
-## 6. Uji dan verifikasi
+## 7. Uji dan verifikasi
 
 ```bash
-./uji-semua.sh
+npm test          # = ./uji-semua.sh
 ```
 
-Yang diperiksa:
+1. **DbCrudTest** — 22 operasi insert/update/delete (guru, kelas, siswa + pindah kelas,
+   status perilaku, catatan, bimbingan, sosiometri). Data uji dihapus kembali.
+2. **RoleTest** — login 3 akun; WALI_KELAS tidak melihat Data Guru dan Bimbingan.
+3. **UiAudit** — 10 halaman termuat dan tabelnya berukuran wajar.
+4. **CapturePages** — tangkapan layar ke `docs/tangkapan/`.
 
-1. **DbCrudTest** — 22 operasi: insert/update/delete guru, kelas, siswa (+pindah
-   kelas), status perilaku, catatan perilaku, bimbingan, sosiometri. Data uji
-   dihapus kembali.
-2. **RoleTest** — login 3 akun; WALI_KELAS tidak melihat menu Data Guru dan
-   Bimbingan, Admin/Guru BK melihat semua.
-3. **UiAudit** — semua halaman termuat dan tabelnya berukuran wajar.
-4. **CapturePages** — menyimpan tangkapan layar tiap halaman ke `docs/tangkapan/`.
+Bukti koneksi aplikasi yang sedang berjalan:
+
+```sql
+select application_name, usename, state
+  from pg_stat_activity
+ where application_name = 'AplikasiBimbinganSMPN147';
+```
 
 ---
 
-## 7. Pemecahan masalah
+## 8. Pemecahan masalah
 
-| Gejala | Penyebab dan solusi |
+| Gejala | Solusi |
 | --- | --- |
-| "Konfigurasi database belum ada" | `config/db.properties` belum dibuat. Salin dari `.example`. |
-| "Tidak dapat menghubungi server database" | Internet mati atau host salah. Cek `db.url`. Jika jaringan sekolah memblokir port 5432, pakai Connection Pooling Supabase (port 6543). |
-| "Kata sandi database salah" | Perbaiki `db.password` (password database di Dashboard, bukan password akun aplikasi). |
-| "Tabel belum dibuat" | Jalankan `sql/01_schema.sql` di Supabase SQL Editor. |
-| "Email atau kata sandi salah" | Akun demo belum di-seed; jalankan `sql/02_seed_demo.sql`. |
-| Data tidak muncul setelah seeding ulang | Hapus isi cache halaman: logout lalu masuk lagi, atau tekan tombol Tampilkan/Reset. |
-| Aplikasi terasa lambat | Setiap operasi membuka koneksi baru. Untuk jaringan lambat, aktifkan Connection Pooler Supabase (port 6543). |
-| NetBeans: `ClassNotFoundException: ${packageClassName}` | Berkas `nbactions.xml` hilang atau belum dibaca. Pastikan berkas itu ada di folder proyek (sudah disertakan), lalu tutup-buka proyek di NetBeans. |
-| NetBeans: `skip non existing resourceDirectory .../src/main/resources` | Hanya informasi, bukan error. Folder resources memang tidak dipakai. |
-| `mvn` tidak ada di terminal | NetBeans membawa Maven sendiri: `/opt/netbeans-*/java/maven/bin/mvn`, atau cukup pakai `./build.sh` dan `./run.sh`. |
+| "Konfigurasi database belum ada" | Jalankan `neon deploy` (membuat `.env.local`), atau isi `config/db.properties`. |
+| `SCRAM-based authentication ... empty string` | URI `DATABASE_URL` harus memuat user:password. Sudah ditangani versi ini; pastikan memakai build terbaru. |
+| "Tidak dapat menghubungi server database" | Cek internet dan `DATABASE_URL`; Neon mensyaratkan TLS (`sslmode=require`). |
+| "Tabel belum dibuat" | Jalankan `npm run db:migrate`. |
+| "Email atau kata sandi salah" | Data demo belum di-seed; jalankan `npm run db:migrate`. |
+| Compute Neon *scale to zero* | Koneksi pertama setelah idle bisa terasa lambat (beberapa detik). Normal. |
+| NetBeans: `ClassNotFoundException: ${packageClassName}` | Pastikan `nbactions.xml` ada, lalu tutup-buka proyek. |
+| `mvn` tidak ada di terminal | Pakai `./build.sh`/`./run.sh`, atau `/opt/netbeans-*/java/maven/bin/mvn`. |
 
 ---
 
-## 8. Pengembangan berikutnya
+## 9. Pengembangan berikutnya
 
 - [ ] Import siswa massal dari CSV/Excel.
-- [ ] Ekspor laporan ke PDF (butuh pustaka seperti OpenPDF) selain CSV.
-- [ ] Pengisian angket sosiometri oleh siswa sendiri (form terpisah).
-- [ ] Riwayat perubahan status perilaku (tabel `tb_status_siswa` belum punya UI).
-- [ ] Manajemen pengguna dari dalam aplikasi (sekarang lewat Supabase Dashboard).
+- [ ] Ekspor laporan ke PDF.
+- [ ] Pengisian angket sosiometri oleh siswa sendiri.
+- [ ] UI untuk riwayat `tb_status_siswa`.
+- [ ] Manajemen pengguna dari dalam aplikasi (sekarang lewat SQL/SQL Editor).
+- [ ] Manfaatkan Neon branching: branch `dev` untuk percobaan skema (`neon checkout dev --create`).

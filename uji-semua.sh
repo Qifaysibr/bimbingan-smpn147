@@ -15,7 +15,7 @@ mkdir -p build/tools
 javac -encoding UTF-8 -nowarn -d build/tools -cp "$CP" tools/*.java
 
 echo
-echo "=== 3. Uji CRUD database (Supabase) ==="
+echo "=== 3. Uji CRUD database (Neon) ==="
 java -cp "build/tools:$CP" DbCrudTest
 
 echo

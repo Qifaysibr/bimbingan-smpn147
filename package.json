@@ -1,0 +1,16 @@
+{
+  "name": "bimbingan-smpn147",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi Bimbingan Siswa SMPN 147 - Java Swing + Neon Postgres",
+  "scripts": {
+    "build": "./build.sh",
+    "start": "./run.sh",
+    "test": "./uji-semua.sh",
+    "db:migrate": "psql \"$DATABASE_URL_UNPOOLED\" -f sql/01_schema.sql && psql \"$DATABASE_URL_UNPOOLED\" -f sql/02_seed_demo.sql"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21"
+  }
+}

@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SEED DATA DEMO - Aplikasi Bimbingan Siswa SMPN 147
--- Jalankan setelah 01_schema.sql. Aman dijalankan sekali (ON CONFLICT DO NOTHING).
+-- Jalankan setelah 01_schema.sql dengan koneksi DIRECT (DATABASE_URL_UNPOOLED).
+-- Aman dijalankan sekali (ON CONFLICT DO NOTHING).
 -- Akun demo (email / password):
 --   admin@bimbingan.test  / admin123    -> role ADMIN
 --   rina@bimbingan.test   / bk12345     -> role GURU_BK
@@ -166,28 +167,25 @@ where not exists (select 1 from public.tb_sosiometri_pilihan sp
                   where sp.id_jawaban = j.id_jawaban and sp.id_siswa_dipilih = t.id_siswa);
 
 -- --------------------------------------------------------------- akun pengguna
-insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at,
-                        raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
-values
- ('11111111-1111-4111-8111-111111111111', 'authenticated', 'authenticated', 'admin@bimbingan.test',
-  extensions.crypt('admin123', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"nama":"Administrator"}', now(), now()),
- ('22222222-2222-4222-8222-222222222222', 'authenticated', 'authenticated', 'rina@bimbingan.test',
-  extensions.crypt('bk12345', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"nama":"Rina Wulandari"}', now(), now()),
- ('33333333-3333-4333-8333-333333333333', 'authenticated', 'authenticated', 'siti@bimbingan.test',
-  extensions.crypt('wali12345', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{"nama":"Siti Aminah"}', now(), now())
-on conflict (id) do nothing;
-
-insert into public.tb_user (id_user, id_guru, username, role, status_akun)
-select v.uid::uuid, g.id_guru, v.username, v.role::public.role_pengguna, 'AKTIF'
+-- Kata sandi di-hash bcrypt oleh pgcrypto; tidak pernah disimpan sebagai teks biasa.
+insert into public.tb_akun (email, password_hash, nama_lengkap, status_akun)
+select v.email, crypt(v.sandi, gen_salt('bf')), v.nama, 'AKTIF'::public.status_akun
 from (values
- ('11111111-1111-4111-8111-111111111111', '198203152008011002', 'admin',      'ADMIN'),
- ('22222222-2222-4222-8222-222222222222', '198001102005011001', 'rina.bk',    'GURU_BK'),
- ('33333333-3333-4333-8333-333333333333', '198511202010011003', 'siti.wali',  'WALI_KELAS')
-) as v(uid, nip, username, role)
+    ('admin@bimbingan.test', 'admin123', 'Administrator'),
+    ('rina@bimbingan.test',  'bk12345',  'Dra. Rina Wulandari, S.Pd.'),
+    ('siti@bimbingan.test',  'wali12345','Siti Aminah, S.Pd.')
+) as v(email, sandi, nama)
+on conflict (email) do nothing;
+
+insert into public.tb_user (id_akun, id_guru, username, role, status_akun)
+select a.id_akun, g.id_guru, v.username, v.role::public.role_pengguna, 'AKTIF'
+from (values
+    ('admin@bimbingan.test', 'admin',     '198203152008011002', 'ADMIN'),
+    ('rina@bimbingan.test',  'rina.bk',   '198001102005011001', 'GURU_BK'),
+    ('siti@bimbingan.test',  'siti.wali', '198511202010011003', 'WALI_KELAS')
+) as v(email, username, nip, role)
+join public.tb_akun a on a.email = v.email
 join public.tb_guru g on g.nip = v.nip
-where not exists (select 1 from public.tb_user u where u.id_user = v.uid::uuid);
+where not exists (select 1 from public.tb_user u where u.id_akun = a.id_akun);
 
 commit;

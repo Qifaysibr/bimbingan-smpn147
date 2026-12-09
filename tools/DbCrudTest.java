@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Uji tulis (insert/update/delete) seluruh lapisan DAO terhadap database Supabase.
+ * Uji tulis (insert/update/delete) seluruh lapisan DAO terhadap database Neon.
  * Data uji selalu dihapus kembali sehingga isi demo tidak berubah.
  */
 public class DbCrudTest {

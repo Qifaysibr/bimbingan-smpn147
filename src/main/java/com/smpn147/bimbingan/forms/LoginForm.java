@@ -37,8 +37,8 @@ import javax.swing.border.EmptyBorder;
 /**
  * Halaman masuk aplikasi.
  *
- * <p>Verifikasi dilakukan terhadap Supabase: kata sandi dicocokkan dengan hash
- * bcrypt pada {@code auth.users}, lalu role diambil dari {@code public.tb_user}.</p>
+ * <p>Verifikasi dilakukan di database Neon: kata sandi dicocokkan dengan hash
+ * bcrypt pada {@code public.tb_akun}, lalu role diambil dari {@code public.tb_user}.</p>
  */
 public class LoginForm extends JFrame {
 
@@ -292,7 +292,7 @@ public class LoginForm extends JFrame {
         if (!AppConfig.terkonfigurasi()) {
             statusKoneksi.setForeground(Theme.WARNING_DARK);
             statusKoneksi.setText("Konfigurasi database belum ada: salin config/db.properties.example "
-                    + "menjadi config/db.properties lalu isi kredensial Supabase.");
+                    + "menjadi config/db.properties, atau jalankan `neon deploy` untuk membuat .env.local.");
             return;
         }
         new SwingWorker<String, Void>() {
@@ -307,7 +307,7 @@ public class LoginForm extends JFrame {
                     String galat = get();
                     if (galat == null) {
                         statusKoneksi.setForeground(Theme.SUCCESS_DARK);
-                        statusKoneksi.setText("Terhubung ke database Supabase.");
+                        statusKoneksi.setText("Terhubung ke database " + com.smpn147.bimbingan.config.AppConfig.modeKoneksi() + ".");
                     } else {
                         statusKoneksi.setForeground(Theme.DANGER_DARK);
                         statusKoneksi.setText(galat);

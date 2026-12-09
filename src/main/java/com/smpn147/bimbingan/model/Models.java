@@ -85,8 +85,8 @@ public final class Models {
                                   long jumlahDipilih) {
     }
 
-    /** Pengguna yang sedang login (gabungan auth.users + tb_user + tb_guru). */
-    public record Pengguna(String idUser, String username, String role, String namaGuru,
+    /** Pengguna yang sedang login (gabungan tb_akun + tb_user + tb_guru). */
+    public record Pengguna(String idAkun, String username, String role, String namaGuru,
                            long idGuru) {
 
         public boolean admin() {

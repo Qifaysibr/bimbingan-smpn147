@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Akses database PostgreSQL (Supabase).
+ * Akses database PostgreSQL (Neon).
  *
  * <p>Koneksi dibuka & ditutup per operasi. Untuk aplikasi desktop dengan
  * pengguna tunggal cara ini sederhana dan aman (tidak ada koneksi menggantung).
@@ -39,13 +39,15 @@ public final class Db {
     }
 
     public static Connection open() throws SQLException {
+        // URL diurai lebih dulu agar user/password dari URI sudah tersedia.
+        String url = AppConfig.jdbcUrl();
         Properties props = new Properties();
         props.setProperty("user", AppConfig.user());
         props.setProperty("password", AppConfig.password());
         props.setProperty("connectTimeout", String.valueOf(AppConfig.connectTimeout()));
         props.setProperty("loginTimeout", String.valueOf(AppConfig.connectTimeout()));
         props.setProperty("ApplicationName", "AplikasiBimbinganSMPN147");
-        return DriverManager.getConnection(AppConfig.jdbcUrl(), props);
+        return DriverManager.getConnection(url, props);
     }
 
     /** Uji koneksi; mengembalikan pesan kesalahan atau {@code null} bila berhasil. */
@@ -218,13 +220,13 @@ public final class Db {
             return "Kata sandi database salah. Periksa config/db.properties.";
         }
         if (sqlState.equals("3D000")) {
-            return "Nama database tidak ditemukan. Gunakan database 'postgres' pada Supabase.";
+            return "Nama database tidak ditemukan. Periksa database pada DATABASE_URL.";
         }
         if (sqlState.equals("28000")) {
             return "Akses database ditolak. Periksa pengguna pada config/db.properties.";
         }
         if (sqlState.equals("42P01")) {
-            return "Tabel belum dibuat. Jalankan sql/01_schema.sql di Supabase SQL Editor.";
+            return "Tabel belum dibuat. Jalankan sql/01_schema.sql pada database Neon.";
         }
         if (sqlState.equals("23505") || pesan.contains("duplicate key")) {
             return "Data dengan kunci yang sama sudah ada (NIS/NIP/kode harus unik).";
