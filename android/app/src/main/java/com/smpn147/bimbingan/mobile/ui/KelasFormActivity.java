@@ -114,9 +114,12 @@ public class KelasFormActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.btnSimpan).setEnabled(false);
+        // lambda butuh variabel final/effectively final
+        final int tingkatFinal = tingkat;
+        final long idWaliFinal = idWali;
         Db.jalankan(() -> id > 0
-                        ? Repositori.ubahKelas(id, kode, nama, tingkat, idWali)
-                        : Repositori.simpanKelas(kode, nama, tingkat, idWali),
+                        ? Repositori.ubahKelas(id, kode, nama, tingkatFinal, idWaliFinal)
+                        : Repositori.simpanKelas(kode, nama, tingkatFinal, idWaliFinal),
                 new Db.Selesai<Long>() {
                     @Override
                     public void selesai(Long r) {
