@@ -1,44 +1,50 @@
 # Handoff — Bimbingan SMPN 147 (Android mobile)
 
-## Status: DATA + UI + KELOLA KELAS/TA SELESAI (belum dikompilasi)
+## Status: BUILD HIJAU di GitHub Actions, SQL sudah cocok dengan DB live
 
-### Data layer
-- sql/01_schema.sql — skema Neon lengkap (guru, akun, siswa, kelas, tahun
-  ajaran, kelas-ajaran, penempatan, bimbingan, perilaku, statistik).
-- model/Models.java — record Siswa, Guru, Kelas, TahunAjaran, KelasAjaran,
-  SiswaKelas, Akun, JenisBimbingan, Bimbingan, StatusPerilaku,
-  CatatanPerilaku, Statistik.
-- db/Db.java — JDBC Neon; init() dari BuildConfig.DATABASE_URL (kredensial
-  TIDAK di resource); sslmode=require otomatis; query/satu/perbarui/sisip*;
-  jalankan() background → UI thread.
-- db/Repositori.java — login, siswa/kelas/guru CRUD, tahun ajaran
-  (+aktifkanTahunAjaran), kelas-ajaran upsert, penempatan.
-- db/RepositoriBimbingan.java — bimbingan + perilaku CRUD + statistik.
+- APK debug terbangun di CI: artifact **app-debug-apk** (±5 MB, retensi 30 hari).
+- Workflow: `.github/workflows/build-android.yml`
+  (push ke `main` yang menyentuh `android/**`/`sql/**`, atau manual Run workflow).
+- Toolchain CI: JDK 17 Temurin + Gradle 8.7 (tanpa `gradlew`/wrapper jar) +
+  Android SDK dari image `ubuntu-latest`.
 
-### UI layer (SELESAI termasuk kelola kelas/TA)
-- LoginActivity → MainActivity (bottom-nav 5 tab: Dashboard, Siswa,
-  Bimbingan, Perilaku, Kelas).
-- DashboardFragment — 6 kartu statistik + Keluar.
-- SiswaFragment + SiswaFormActivity — CRUD siswa (hapus ADMIN).
-- BimbinganFragment + BimbinganFormActivity — CRUD bimbingan.
-- PerilakuFragment + PerilakuFormActivity — CRUD perilaku + warna kategori.
-- KelasFragment + KelasFormActivity + KelasDetailActivity + TahunAjaranActivity
-  — CRUD kelas, kelola tahun ajaran (aktifkan), penempatan siswa per kelas.
-- res: 16 layout, menu, strings/colors/themes Material3.
+## Yang sudah diverifikasi
 
-### Perbaikan yang sudah dilakukan
-- DAO lama rusak ditulis ulang dari skema (bukan disalin).
-- Kredensial dipindah dari string resource ke BuildConfig (grep bersih).
-- 3 lambda expresi diperbaiki menjadi block-lambda (Void return).
-- TahunAjaranActivity dihubungkan: aktifkan tahun ajaran menonaktifkan lain.
+- Kompilasi + packaging APK: 11 run CI, terakhir **sukses** (`assembleDebug`).
+- Semua SQL mobile dijalankan langsung ke Neon live:
+  SELECT (siswa, guru, kelas, tahun ajaran, kelas-ajaran, penempatan,
+  bimbingan, perilaku, status, rekap, statistik) + INSERT/UPDATE dalam
+  transaksi yang di-rollback → semuanya valid.
+- Login end-to-end dengan akun demo: `admin@bimbingan.test / admin123`
+  mengembalikan uuid + role ADMIN; sandi salah mengembalikan 0 baris.
 
-### Belum (butuh Android Studio / Firebase Studio)
-1. Kompilasi APK: open android/ → sync → ./gradlew :app:assembleDebug.
-2. Uji end-to-end ke Neon sungguhan.
-3. Ekspor CSV/laporan + kelola kelas sudah ADA; sisanya: ikon launcher,
-   splash, profil akun.
+## Skema (penting)
 
-## Konfigurasi
-- DATABASE_URL: android/app/build.gradle membaca ../.env.local (DATABASE_URL=)
-  atau env var. sslmode=require ditambahkan Db otomatis.
-- Seed: psql "$DATABASE_URL" -f sql/02_seed_demo.sql
+- **Kanonik**: `sql/01_schema.sql` (PK uuid pada tb_akun, role di `tb_user`,
+  `nama_siswa`/`nama_guru`, `no_telepon_wali`/`no_telepon`, enum
+  `tingkat_kelas`/`status_siswa`/`semester_ajaran`). Ini yang dipakai DB live
+  dan aplikasi desktop.
+- `android/sql/01_schema_mobile.sql` = skema alternatif lama (bigint + kolom
+  `role`), **jangan dijalankan**; disimpan hanya sebagai riwayat.
+- Catatan: `tb_status_perilaku` tidak punya kolom `poin`; aplikasi mobile
+  menurunkan poin dari kategori (POSITIF +5, PEMANTAUAN −5).
+- `tb_bimbingan.no_bimbingan` NOT NULL → dibuat otomatis oleh aplikasi mobile.
+- Index `uq_satu_penempatan_aktif_per_siswa` → `tempatkanSiswa()` menutup
+  penempatan AKTIF lama sebelum menambah yang baru.
+- Migrasi opsional: `sql/03_bimbingan_fleksibel.sql` (drop NOT NULL id_guru/
+  id_jenis_bimbingan) hanya perlu bila bimbingan boleh dicatat tanpa guru/jenis.
+
+## Konfigurasi CI
+
+- Secret repo `DATABASE_URL` (endpoint pooled Neon) dibaca `app/build.gradle`
+  → `BuildConfig.DATABASE_URL`. Nilai dibersihkan dari newline/kutip.
+  Secret saat ini mengandung newline di akhir (build menanganinya, tapi
+  sebaiknya ditempel ulang tanpa newline).
+- Tanpa secret: build tetap sukses, APK tidak bisa konek DB.
+
+## Sisa pekerjaan
+
+1. Pasang APK (`app-debug.apk`) di HP dan uji alur nyata (login → CRUD).
+2. Bila perlu rilis: tambahkan signing config + `assembleRelease` di workflow.
+3. Fitur desktop yang belum ada di mobile: sosiometri, pengguna/role management,
+   pengaturan, cetak laporan PDF (CSV sudah ada).
