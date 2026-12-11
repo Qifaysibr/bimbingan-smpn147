@@ -4,12 +4,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import java.net.URLDecoder;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -35,14 +37,45 @@ public final class Db {
     public interface Selesai<T> { void selesai(T hasil); void gagal(Exception e); }
 
     public static Connection koneksi() throws Exception {
-        String url = urlDatabase;
-        if (url == null || url.isBlank())
+        String url = urlDatabase == null ? "" : urlDatabase.trim();
+        if (url.isEmpty())
             throw new IllegalStateException("DATABASE_URL belum dikonfigurasi");
+
+        // URI Neon (postgresql://user:sandi@host/db) bukan URL JDBC: driver hanya
+        // menerima awalan jdbc:postgresql:// dan tidak membaca kredensial di URI.
+        String user = null, sandi = null;
+        if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
+            String sisa = url.substring(url.indexOf("://") + 3);
+            int at = sisa.lastIndexOf('@');
+            if (at >= 0) {
+                String kredensial = sisa.substring(0, at);
+                int titikDua = kredensial.indexOf(':');
+                if (titikDua >= 0) {
+                    user = kredensial.substring(0, titikDua);
+                    sandi = kredensial.substring(titikDua + 1);
+                }
+                sisa = sisa.substring(at + 1);
+            }
+            url = "jdbc:postgresql://" + sisa;
+        } else if (!url.startsWith("jdbc:")) {
+            url = "jdbc:postgresql://" + url;
+        }
+        // Neon mewajibkan TLS.
         if (!url.contains("sslmode=")) {
             url += (url.contains("?") ? "&" : "?") + "sslmode=require";
         }
-        Class.forName("org.postgresql.Driver");
-        return DriverManager.getConnection(url);
+
+        Properties props = new Properties();
+        if (user != null) {
+            props.setProperty("user", URLDecoder.decode(user, "UTF-8"));
+            props.setProperty("password", URLDecoder.decode(sandi == null ? "" : sandi, "UTF-8"));
+        }
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("Driver PostgreSQL tidak ada di APK", e);
+        }
+        return DriverManager.getConnection(url, props);
     }
 
     /** SELECT — dipetakan per baris. Jalankan via jalankan() bila dari UI. */
