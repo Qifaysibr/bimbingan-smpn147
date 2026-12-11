@@ -7,6 +7,8 @@ import java.time.format.DateTimeFormatter;
 /** Util tanggal: pemilih tanggal & format tampilan. */
 public final class Tanggal {
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static final DateTimeFormatter FMT_ID =
+            DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.forLanguageTag("id-ID"));
 
     private Tanggal() {}
 
@@ -18,5 +20,14 @@ public final class Tanggal {
 
     public static String fmt(LocalDate d) {
         return d == null ? "-" : d.format(FMT);
+    }
+
+    /** Format panjang Indonesia: 4 Desember 2026. Menerima YYYY-MM-DD. */
+    public static String formatIndonesia(String iso) {
+        try {
+            return LocalDate.parse(iso).format(FMT_ID);
+        } catch (Exception e) {
+            return iso == null ? "-" : iso;
+        }
     }
 }

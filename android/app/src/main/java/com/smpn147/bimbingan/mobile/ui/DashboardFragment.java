@@ -52,6 +52,9 @@ public class DashboardFragment extends Fragment {
         v.findViewById(R.id.btnLaporan).setOnClickListener(x ->
                 startActivity(new Intent(requireContext(), LaporanActivity.class)));
 
+        v.findViewById(R.id.btnSosiometri).setOnClickListener(x ->
+                startActivity(new Intent(requireContext(), SosiometriActivity.class)));
+
         v.findViewById(R.id.btnGuru).setOnClickListener(x ->
                 startActivity(new Intent(requireContext(), GuruActivity.class)));
 

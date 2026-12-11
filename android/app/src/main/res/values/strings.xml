@@ -57,6 +57,17 @@
     <string name="login_sub">Masuk untuk mengelola bimbingan konseling</string>
     <string name="login_footer">Bimbingan Konseling SMPN 147</string>
 
+    <!-- Sosiometri -->
+    <string name="sosiometri">Sosiometri</string>
+    <string name="sosiometri_sub">Peta hubungan sosial siswa</string>
+    <string name="sosiometri_diagram">Diagram Sosiometri</string>
+    <string name="sosiometri_kosong">Belum ada kegiatan sosiometri</string>
+    <string name="sosiometri_detail_item">%1$s • %2$s • %3$d responden • %4$d pertanyaan</string>
+    <string name="sosiometri_petunjuk">Ketuk lingkaran siswa untuk menyorot hubungannya. Panah menunjuk pemilih → yang dipilih; semakin tebal, semakin banyak pilihan.</string>
+    <string name="legenda_bintang">Bintang kelas</string>
+    <string name="legenda_dipilih">Dipilih</string>
+    <string name="legenda_tidak_dipilih">Belum dipilih</string>
+
     <string name="kosong">Belum ada data</string>
     <string name="kosong_hint">Tambahkan data baru lewat tombol di kanan bawah</string>
 

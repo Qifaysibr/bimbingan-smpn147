@@ -32,6 +32,8 @@
         <activity android:name=".ui.TahunAjaranActivity" />
         <activity android:name=".ui.LaporanActivity" />
         <activity android:name=".ui.GuruActivity" />
+        <activity android:name=".ui.SosiometriActivity" />
+        <activity android:name=".ui.DiagramSosiometriActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

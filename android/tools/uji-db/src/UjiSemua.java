@@ -53,6 +53,30 @@ public class UjiSemua {
                  + " bimBulanIni=" + s.bimbinganBulanIni() + " catBulanIni=" + s.catatanBulanIni()
                  + " perhatian=" + s.siswaPerluPerhatian();
         });
+
+        // ---------- Sosiometri ----------
+        uji("sosiometri:daftarKegiatan", () -> {
+            List<com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.Kegiatan> daftar =
+                    com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.daftarKegiatan();
+            return daftar.size() + " kegiatan, pertama: "
+                    + (daftar.isEmpty() ? "-" : daftar.get(0).nama());
+        });
+        var daftarKeg = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.daftarKegiatan();
+        if (!daftarKeg.isEmpty()) {
+            long idKeg = daftarKeg.get(0).id();
+            uji("sosiometri:hasil(node)", () -> {
+                var hasil = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.hasil(idKeg);
+                return hasil.node().size() + " node, " + hasil.edge().size() + " edge";
+            });
+            uji("sosiometri:hasil(isi)", () -> {
+                var hasil = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.hasil(idKeg);
+                long maks = hasil.node().stream().mapToLong(n -> n.diterima()).max().orElse(0);
+                String bintang = hasil.node().stream()
+                        .filter(n -> n.diterima() == maks).findFirst()
+                        .map(n -> n.nama()).orElse("-");
+                return "bintang=" + bintang + " (" + maks + ")";
+            });
+        }
         System.out.println("\nHASIL: " + ok + " OK, " + gagal + " GAGAL");
         if (gagal > 0) System.exit(1);
     }

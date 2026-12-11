@@ -272,6 +272,14 @@
             android:text="@string/laporan" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSosiometri"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spasi_s"
+            android:text="@string/sosiometri" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuru"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
