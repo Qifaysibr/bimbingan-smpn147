@@ -39,11 +39,11 @@ public class GuruFragment extends Fragment {
                             + " • " + ("L".equals(g.jenisKelamin()) ? "Laki-laki" : "Perempuan")
                             + (g.telepon() == null || g.telepon().isEmpty() ? "" : " • " + g.telepon()));
                 },
-                g -> GuruFormActivity.mulai(this, g.id()));
+                g -> GuruFormActivity.mulai(requireContext(), g.id()));
         recycler.setAdapter(adapter);
 
         v.findViewById(R.id.fab).setOnClickListener(x ->
-                GuruFormActivity.mulai(this, 0));
+                GuruFormActivity.mulai(requireContext(), 0));
 
         return v;
     }
