@@ -68,8 +68,9 @@ public final class Repositori {
 
     public static List<Siswa> daftarSiswa(String kataKunci) throws Exception {
         String pola = "%" + (kataKunci == null ? "" : kataKunci.trim()) + "%";
-        return Db.query("""
-                select """ + KOLOM_SISWA + """
+        // NB: spasi di akhir baris text block dibuang Java — jangan tulis
+        // `select """` karena akan menjadi "selects.id_siswa".
+        return Db.query("select " + KOLOM_SISWA + """
                   from public.tb_siswa s
                  where s.nama_siswa ilike ? or s.nis ilike ? or coalesce(s.nisn,'') ilike ?
                  order by s.nama_siswa limit 500
@@ -231,8 +232,7 @@ public final class Repositori {
     }
 
     public static List<Siswa> siswaDiKelasAjaran(long idKelasAjaran) throws Exception {
-        return Db.query("""
-                select """ + KOLOM_SISWA + """
+        return Db.query("select " + KOLOM_SISWA + """
                   from public.tb_siswa_kelas sk
                   join public.tb_siswa s on s.id_siswa = sk.id_siswa
                  where sk.id_kelas_ajaran = ? and sk.status = 'AKTIF'
