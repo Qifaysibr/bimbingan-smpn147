@@ -58,6 +58,24 @@
   (`java --limit-modules java.base,java.sql`): 42.7.4 gagal, 42.7.13 sukses
   konek ke Neon + login role ADMIN.
 
+## Tampilan (Material 3 refresh, pass 1)
+
+- Token warna M3 lengkap: `values/colors.xml` + `values-night/colors.xml`.
+- `themes.xml`: skema warna penuh, toolbar style, kartu 20dp, FAB, transisi
+  fade antar layar, status/nav bar transparan (semua layout Activity memakai
+  `fitsSystemWindows`).
+- App bar: `MaterialToolbar` + subjudul per tab (Dashboard, Siswa, ...).
+- Item daftar: `item_baris.xml` kartu + avatar inisial + chevron.
+- Dashboard: kartu sapaan (jam + tanggal Indonesia), 6 kartu statistik 2 kolom,
+  aksi cepat tonal/text button.
+- Daftar (siswa/bimbingan/perilaku/kelas/guru): kolom cari M3, empty state
+  berilustrasi, ExtendedFAB berlabel.
+- Login: blok identitas, kolom filled + ikon, toggle sandi, tombol 56dp.
+
+Belum (pass 2): toolbar di layar form (title saat ini tidak tampil karena
+tema NoActionBar), splash screen API 31+, animasi item list, filter chip,
+pemeriksaan kontras mode gelap di perangkat.
+
 ## Sisa pekerjaan
 
 1. Pasang APK (`app-debug.apk`) di HP dan uji alur nyata (login → CRUD).
