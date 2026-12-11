@@ -133,10 +133,13 @@ public class PerilakuFormActivity extends AppCompatActivity {
             return;
         }
         Siswa s = null;
-        for (Siswa x : siswaList) if (x.nama().equals(actSiswa.getText().toString())) s = x;
+        for (Siswa x : siswaList) {
+            if (x.nama().equals(actSiswa.getText().toString())) { s = x; break; }
+        }
         StatusPerilaku sp = null;
-        for (StatusPerilaku x : statusList)
-            if (x.toString().equals(actStatus.getText().toString())) sp = x;
+        for (StatusPerilaku x : statusList) {
+            if (x.toString().equals(actStatus.getText().toString())) { sp = x; break; }
+        }
         if (s == null || sp == null) {
             findViewById(R.id.btnSimpan).setEnabled(true);
             Toast.makeText(this, "Pilih siswa dan status perilaku", Toast.LENGTH_SHORT).show();
@@ -148,7 +151,10 @@ public class PerilakuFormActivity extends AppCompatActivity {
             Toast.makeText(this, "Akun ini tidak terhubung ke data guru", Toast.LENGTH_LONG).show();
             return;
         }
-        Db.jalankan(() -> RepositoriBimbingan.simpanCatatan(s.id(), idGuru, sp.id(),
+        // lambda butuh variabel final/effectively final
+        final Siswa siswa = s;
+        final StatusPerilaku status = sp;
+        Db.jalankan(() -> RepositoriBimbingan.simpanCatatan(siswa.id(), idGuru, status.id(),
                         tanggal, deskripsi, teks(etTindak)),
                 new Db.Selesai<Long>() {
                     @Override public void selesai(Long r) { PerilakuFormActivity.this.selesai("Tersimpan"); }
