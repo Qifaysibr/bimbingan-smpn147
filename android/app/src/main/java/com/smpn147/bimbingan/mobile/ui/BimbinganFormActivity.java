@@ -133,7 +133,7 @@ public class BimbinganFormActivity extends AppCompatActivity {
             Db.jalankan(() -> RepositoriBimbingan.ubahBimbingan(id, tanggal,
                             teks(etTujuan), teks(etCatatan), teks(etHasil), teks(etTindak)),
                     new Db.Selesai<Integer>() {
-                        @Override public void selesai(Integer n) { selesai(R.string.tersimpan); }
+                        @Override public void selesai(Integer n) { BimbinganFormActivity.this.selesai(R.string.tersimpan); }
                         @Override public void gagal(Exception e) {
                             findViewById(R.id.btnSimpan).setEnabled(true);
                             Toast.makeText(BimbinganFormActivity.this,
@@ -160,7 +160,7 @@ public class BimbinganFormActivity extends AppCompatActivity {
         Db.jalankan(() -> RepositoriBimbingan.simpanBimbingan(s.id(), g.id(), j.id(),
                         tanggal, teks(etTujuan), teks(etCatatan), teks(etHasil), teks(etTindak)),
                 new Db.Selesai<Long>() {
-                    @Override public void selesai(Long r) { selesai(R.string.tersimpan); }
+                    @Override public void selesai(Long r) { BimbinganFormActivity.this.selesai(R.string.tersimpan); }
                     @Override public void gagal(Exception e) {
                         findViewById(R.id.btnSimpan).setEnabled(true);
                         Toast.makeText(BimbinganFormActivity.this,

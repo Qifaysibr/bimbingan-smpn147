@@ -7,7 +7,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import com.smpn147.bimbingan.mobile.R;
-import com.smpn147.bimbingan.mobile.model.Guru;
+import com.smpn147.bimbingan.mobile.model.Models.Guru;
 import java.util.ArrayList;
 import java.util.List;
 

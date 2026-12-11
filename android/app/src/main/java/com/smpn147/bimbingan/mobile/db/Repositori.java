@@ -2,7 +2,6 @@ package com.smpn147.bimbingan.mobile.db;
 
 import com.smpn147.bimbingan.mobile.model.Models.*;
 
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -40,11 +39,12 @@ public final class Repositori {
             """;
 
     private static Siswa petakanSiswa(java.sql.ResultSet rs) throws Exception {
-        Date tgl = rs.getDate("tanggal_lahir");
+        // Android tidak punya java.sql.Date#toLocalDate(); baca sebagai teks ISO.
+        String tgl = rs.getString("tanggal_lahir");
         return new Siswa(
                 rs.getLong("id_siswa"), rs.getString("nis"), rs.getString("nisn"),
                 rs.getString("nama"), rs.getString("jenis_kelamin"),
-                rs.getString("tempat_lahir"), tgl == null ? null : tgl.toLocalDate(),
+                rs.getString("tempat_lahir"), tgl == null ? null : LocalDate.parse(tgl),
                 rs.getString("alamat"), rs.getString("no_telepon"), rs.getString("status"));
     }
 
@@ -72,7 +72,7 @@ public final class Repositori {
                         ?, nullif(?, ''), nullif(?, ''), ?::public.status_siswa)
                 returning id_siswa
                 """, s.nis(), s.nisn(), s.nama(), s.jenisKelamin(), s.tempatLahir(),
-                s.tanggalLahir() == null ? null : Date.valueOf(s.tanggalLahir()),
+                s.tanggalLahir(),
                 s.alamat(), s.noTelepon(), s.status());
     }
 
@@ -86,7 +86,7 @@ public final class Repositori {
                        status = ?::public.status_siswa, updated_at = now()
                  where id_siswa = ?
                 """, s.nis(), s.nisn(), s.nama(), s.jenisKelamin(), s.tempatLahir(),
-                s.tanggalLahir() == null ? null : Date.valueOf(s.tanggalLahir()),
+                s.tanggalLahir(),
                 s.alamat(), s.noTelepon(), s.status(), s.id());
     }
 

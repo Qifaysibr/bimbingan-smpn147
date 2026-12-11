@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.smpn147.bimbingan.mobile.R;
 import com.smpn147.bimbingan.mobile.db.Db;
 import com.smpn147.bimbingan.mobile.db.Repositori;
-import com.smpn147.bimbingan.mobile.model.Guru;
+import com.smpn147.bimbingan.mobile.model.Models.Guru;
 import java.util.List;
 
 /** Daftar guru: kelola data guru pembimbing. */

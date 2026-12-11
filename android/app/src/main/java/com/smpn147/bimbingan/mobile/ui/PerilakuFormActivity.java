@@ -116,7 +116,7 @@ public class PerilakuFormActivity extends AppCompatActivity {
         if (modeUbah) {
             Db.jalankan(() -> RepositoriBimbingan.ubahCatatan(id, tanggal, deskripsi, teks(etTindak)),
                     new Db.Selesai<Integer>() {
-                        @Override public void selesai(Integer n) { selesai("Tersimpan"); }
+                        @Override public void selesai(Integer n) { PerilakuFormActivity.this.selesai("Tersimpan"); }
                         @Override public void gagal(Exception e) {
                             findViewById(R.id.btnSimpan).setEnabled(true);
                             Toast.makeText(PerilakuFormActivity.this,
@@ -151,7 +151,7 @@ public class PerilakuFormActivity extends AppCompatActivity {
         Db.jalankan(() -> RepositoriBimbingan.simpanCatatan(s.id(), idGuru, sp.id(),
                         tanggal, deskripsi, teks(etTindak)),
                 new Db.Selesai<Long>() {
-                    @Override public void selesai(Long r) { selesai("Tersimpan"); }
+                    @Override public void selesai(Long r) { PerilakuFormActivity.this.selesai("Tersimpan"); }
                     @Override public void gagal(Exception e) {
                         findViewById(R.id.btnSimpan).setEnabled(true);
                         Toast.makeText(PerilakuFormActivity.this,

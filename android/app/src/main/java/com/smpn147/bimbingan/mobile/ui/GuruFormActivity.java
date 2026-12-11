@@ -9,7 +9,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.smpn147.bimbingan.mobile.R;
 import com.smpn147.bimbingan.mobile.db.Db;
 import com.smpn147.bimbingan.mobile.db.Repositori;
-import com.smpn147.bimbingan.mobile.model.Guru;
+import com.smpn147.bimbingan.mobile.model.Models.Guru;
 
 /** Form tambah/ubah/hapus guru pembimbing. */
 public class GuruFormActivity extends AppCompatActivity {

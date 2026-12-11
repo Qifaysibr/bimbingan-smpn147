@@ -2,7 +2,6 @@ package com.smpn147.bimbingan.mobile.db;
 
 import com.smpn147.bimbingan.mobile.model.Models.*;
 
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -30,12 +29,14 @@ public final class RepositoriBimbingan {
             """;
 
     private static Bimbingan petakan(java.sql.ResultSet rs) throws Exception {
-        Date tgl = rs.getDate("tanggal");
+        // Android tidak punya java.sql.Date#toLocalDate(); baca sebagai teks ISO.
+        String tgl = rs.getString("tanggal");
         return new Bimbingan(
                 rs.getLong("id_bimbingan"), rs.getLong("id_siswa"), rs.getString("nama_siswa"),
                 rs.getLong("id_guru"), rs.getString("nama_guru"),
                 rs.getLong("id_jenis_bimbingan"), rs.getString("jenis_bimbingan"),
-                tgl.toLocalDate(), rs.getString("tujuan"), rs.getString("catatan"),
+                tgl == null ? null : LocalDate.parse(tgl),
+                rs.getString("tujuan"), rs.getString("catatan"),
                 rs.getString("hasil"), rs.getString("tindak_lanjut"), rs.getString("status"));
     }
 
@@ -79,7 +80,7 @@ public final class RepositoriBimbingan {
                     (id_siswa, id_guru, id_jenis_bimbingan, tanggal, tujuan, catatan, hasil, tindak_lanjut)
                 values (?, ?, ?, ?, nullif(?, ''), nullif(?, ''), nullif(?, ''), nullif(?, ''))
                 returning id_bimbingan
-                """, idSiswa, idGuru, idJenis, Date.valueOf(tanggal),
+                """, idSiswa, idGuru, idJenis, tanggal,
                 tujuan, catatan, hasil, tindakLanjut);
     }
 
@@ -90,7 +91,7 @@ public final class RepositoriBimbingan {
                    set tanggal = ?, tujuan = nullif(?, ''), catatan = nullif(?, ''),
                        hasil = nullif(?, ''), tindak_lanjut = nullif(?, ''), updated_at = now()
                  where id_bimbingan = ?
-                """, Date.valueOf(tanggal), tujuan, catatan, hasil, tindakLanjut, id);
+                """, tanggal, tujuan, catatan, hasil, tindakLanjut, id);
     }
 
     public static int hapusBimbingan(long id) throws Exception {
@@ -106,12 +107,13 @@ public final class RepositoriBimbingan {
             """;
 
     private static CatatanPerilaku petakanCatatan(java.sql.ResultSet rs) throws Exception {
-        Date tgl = rs.getDate("tanggal_kejadian");
+        String tgl = rs.getString("tanggal_kejadian");
         return new CatatanPerilaku(
                 rs.getLong("id_catatan"), rs.getLong("id_siswa"), rs.getString("nama_siswa"),
                 rs.getLong("id_guru"), rs.getString("nama_guru"), rs.getLong("id_status"),
                 rs.getString("kode"), rs.getString("nama_status"), rs.getString("kategori"),
-                rs.getInt("poin"), tgl.toLocalDate(), rs.getString("deskripsi"),
+                rs.getInt("poin"), tgl == null ? null : LocalDate.parse(tgl),
+                rs.getString("deskripsi"),
                 rs.getString("tindak_lanjut"));
     }
 
@@ -147,7 +149,7 @@ public final class RepositoriBimbingan {
                     (id_siswa, id_guru, id_status, tanggal_kejadian, deskripsi, tindak_lanjut)
                 values (?, ?, ?, ?, ?, nullif(?, ''))
                 returning id_catatan
-                """, idSiswa, idGuru, idStatus, Date.valueOf(tanggal), deskripsi, tindakLanjut);
+                """, idSiswa, idGuru, idStatus, tanggal, deskripsi, tindakLanjut);
     }
 
     public static int ubahCatatan(long id, LocalDate tanggal, String deskripsi,
@@ -157,7 +159,7 @@ public final class RepositoriBimbingan {
                    set tanggal_kejadian = ?, deskripsi = ?,
                        tindak_lanjut = nullif(?, ''), updated_at = now()
                  where id_catatan = ?
-                """, Date.valueOf(tanggal), deskripsi, tindakLanjut, id);
+                """, tanggal, deskripsi, tindakLanjut, id);
     }
 
     public static int hapusCatatan(long id) throws Exception {
@@ -198,7 +200,7 @@ public final class RepositoriBimbingan {
                 where b.tanggal between ? and ?
                 order by b.tanggal desc, b.id_bimbingan desc
                 """, RepositoriBimbingan::petakan,
-                Date.valueOf(awal), Date.valueOf(akhir));
+                awal, akhir);
     }
 
     /** Rekap jumlah catatan & total poin perilaku per siswa (semua kelas bila idKelasAjaran <= 0). */
