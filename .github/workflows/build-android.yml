@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -53,9 +53,18 @@ jobs:
           java -version
           gradle --version
 
-      - name: Peringatan bila DATABASE_URL kosong
-        if: env.DATABASE_URL == ''
-        run: echo "::warning::DATABASE_URL kosong — APK ter-build tapi tidak bisa konek ke Neon saat runtime."
+      # Tidak pernah mencetak nilai secret — hanya panjang & skema URL.
+      - name: Diagnostik DATABASE_URL (tanpa membocorkan nilai)
+        run: |
+          if [ -z "${DATABASE_URL}" ]; then
+            echo "::warning::DATABASE_URL kosong — APK ter-build tapi tidak bisa konek ke Neon saat runtime."
+          else
+            echo "skema    : ${DATABASE_URL%%:*}"
+            echo "panjang  : ${#DATABASE_URL} karakter"
+            case "$DATABASE_URL" in
+              *$'\n'*) echo "::warning::nilai secret mengandung newline (sudah dibersihkan build.gradle)" ;;
+            esac
+          fi
 
       - name: Assemble debug APK
         run: gradle :app:assembleDebug --stacktrace

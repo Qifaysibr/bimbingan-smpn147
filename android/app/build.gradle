@@ -13,7 +13,14 @@ if (envFile.exists()) {
     }
 }
 if (System.getenv('DATABASE_URL')) dbUrl = System.getenv('DATABASE_URL')
-dbUrl = dbUrl.replaceAll(/^"|"$/, '')
+
+// Bersihkan nilai dari secret/env: kutip pembungkus, spasi, newline, tab
+// (newline di dalam nilai akan merusak string literal BuildConfig.java),
+// lalu escape backslash & kutip agar valid sebagai literal Java.
+dbUrl = dbUrl == null ? '' : dbUrl
+dbUrl = dbUrl.replaceAll(/[\r\n\t]/, '').trim()
+dbUrl = dbUrl.replaceAll(/^["']|["']$/, '')
+dbUrl = dbUrl.replace('\\', '\\\\').replace('"', '\\"')
 
 android {
     namespace 'com.smpn147.bimbingan.mobile'
