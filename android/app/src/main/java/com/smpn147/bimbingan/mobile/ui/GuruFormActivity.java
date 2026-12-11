@@ -1,5 +1,6 @@
 package com.smpn147.bimbingan.mobile.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -54,7 +55,7 @@ public class GuruFormActivity extends AppCompatActivity {
                 new Db.Selesai<Guru>() {
                     @Override
                     public void selesai(Guru g) {
-                        if (!isAdded()) return;
+                        if (isFinishing()) return;
                         if (g == null) {
                             Toast.makeText(GuruFormActivity.this,
                                     "Guru tidak ditemukan", Toast.LENGTH_SHORT).show();

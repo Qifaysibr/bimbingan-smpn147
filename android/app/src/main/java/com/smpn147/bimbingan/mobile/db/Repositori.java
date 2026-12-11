@@ -230,6 +230,21 @@ public final class Repositori {
                 """, nip, nama, jk, telepon);
     }
 
+    /** Insert dari objek Guru (form hanya mengisi nip/nama/telepon). */
+    public static long simpanGuru(Guru g) throws Exception {
+        return simpanGuru(g.nip(), g.nama(), g.jenisKelamin(), g.telepon());
+    }
+
+    /** Ubah data guru; jenis_kelamin tidak diubah karena form tidak memintanya. */
+    public static int ubahGuru(Guru g) throws Exception {
+        return Db.perbarui("""
+                update public.tb_guru
+                   set nip = nullif(?, ''), nama = ?, telepon = nullif(?, ''),
+                       alamat = nullif(?, ''), updated_at = now()
+                 where id_guru = ?
+                """, g.nip(), g.nama(), g.telepon(), g.alamat(), g.id());
+    }
+
     public static int hapusGuru(long id) throws Exception {
         return Db.perbarui("delete from public.tb_guru where id_guru = ?", id);
     }
