@@ -54,6 +54,9 @@
     <string name="tanggal_kejadian">Tanggal kejadian</string>
     <string name="deskripsi">Deskripsi</string>
 
+    <string name="login_sub">Masuk untuk mengelola bimbingan konseling</string>
+    <string name="login_footer">Bimbingan Konseling SMPN 147</string>
+
     <string name="kosong">Belum ada data</string>
     <string name="kosong_hint">Tambahkan data baru lewat tombol di kanan bawah</string>
 
