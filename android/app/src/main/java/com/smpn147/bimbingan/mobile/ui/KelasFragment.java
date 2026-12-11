@@ -26,7 +26,8 @@ import java.util.Map;
 public class KelasFragment extends Fragment {
 
     private BarisAdapter<Kelas> adapter;
-    private TextView tvTahunAktif, tvKosong;
+    private TextView tvTahunAktif;
+    private View tvKosong;
     private Map<Long, String> namaGuru = new HashMap<>();
 
     @Nullable

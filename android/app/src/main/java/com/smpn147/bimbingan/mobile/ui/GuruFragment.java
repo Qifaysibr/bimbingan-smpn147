@@ -21,7 +21,7 @@ import java.util.List;
 public class GuruFragment extends Fragment {
 
     private BarisAdapter<Guru> adapter;
-    private TextView tvKosong;
+    private View tvKosong;
 
     @Nullable
     @Override

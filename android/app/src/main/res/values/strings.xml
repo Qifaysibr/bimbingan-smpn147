@@ -55,6 +55,28 @@
     <string name="deskripsi">Deskripsi</string>
 
     <string name="kosong">Belum ada data</string>
+    <string name="kosong_hint">Tambahkan data baru lewat tombol di kanan bawah</string>
+
+    <!-- Judul app bar per tab -->
+    <string name="judul_dashboard">Bimbingan Konseling</string>
+    <string name="sub_dashboard">SMPN 147</string>
+    <string name="judul_siswa">Siswa</string>
+    <string name="sub_siswa">Data siswa bimbingan</string>
+    <string name="judul_bimbingan">Bimbingan</string>
+    <string name="sub_bimbingan">Catatan konseling</string>
+    <string name="judul_perilaku">Perilaku</string>
+    <string name="sub_perilaku">Catatan perilaku siswa</string>
+    <string name="judul_kelas">Kelas</string>
+    <string name="sub_kelas">Kelas dan tahun ajaran</string>
+
+    <!-- Dashboard -->
+    <string name="selamat_pagi">Selamat pagi</string>
+    <string name="selamat_siang">Selamat siang</string>
+    <string name="selamat_sore">Selamat sore</string>
+    <string name="selamat_malam">Selamat malam</string>
+    <string name="dashboard_hero_sub">Ringkasan kegiatan bimbingan konseling hari ini</string>
+    <string name="statistik">Statistik</string>
+    <string name="aksi_cepat">Aksi cepat</string>
     <string name="muat_gagal">Gagal memuat: %1$s</string>
 
     <string name="guru">Data Guru</string>

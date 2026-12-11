@@ -45,18 +45,33 @@ public class BarisAdapter<T> extends RecyclerView.Adapter<BarisAdapter.VH<T>> {
     public void onBindViewHolder(@NonNull VH<T> h, int pos) {
         T item = data.get(pos);
         ikat.ikat(h.judul, h.detail, item);
+        if (h.avatar != null) {
+            h.avatar.setText(inisial(h.judul.getText().toString()));
+        }
         h.itemView.setOnClickListener(x -> { if (klik != null) klik.accept(item); });
+    }
+
+    /** Huruf pertama judul untuk avatar ("Budi Santoso" -> "B"). */
+    private static String inisial(String teks) {
+        for (int i = 0; i < teks.length(); i++) {
+            char c = teks.charAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                return String.valueOf(Character.toUpperCase(c));
+            }
+        }
+        return "?";
     }
 
     @Override
     public int getItemCount() { return data.size(); }
 
     static class VH<T> extends RecyclerView.ViewHolder {
-        final TextView judul, detail;
+        final TextView judul, detail, avatar;
         VH(@NonNull View itemView) {
             super(itemView);
             judul = itemView.findViewById(R.id.tvJudul);
             detail = itemView.findViewById(R.id.tvDetail);
+            avatar = itemView.findViewById(R.id.tvAvatar);
         }
     }
 }

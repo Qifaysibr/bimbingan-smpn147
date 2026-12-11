@@ -27,7 +27,7 @@ public class BimbinganFragment extends Fragment {
     private final Handler debounce = new Handler(Looper.getMainLooper());
     private BarisAdapter<Bimbingan> adapter;
     private EditText etCari;
-    private TextView tvKosong;
+    private View tvKosong;
     private Runnable tunda;
 
     @Nullable

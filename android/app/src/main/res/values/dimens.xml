@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Skala jarak (kelipatan 4dp) agar konsisten antar layar -->
+    <dimen name="spasi_xs">4dp</dimen>
+    <dimen name="spasi_s">8dp</dimen>
+    <dimen name="spasi_m">12dp</dimen>
+    <dimen name="spasi_l">16dp</dimen>
+    <dimen name="spasi_xl">24dp</dimen>
+    <dimen name="spasi_xxl">32dp</dimen>
+
+    <dimen name="layar_padding">16dp</dimen>
+    <dimen name="kartu_padding">16dp</dimen>
+    <dimen name="sudut_kartu">20dp</dimen>
+    <dimen name="avatar">44dp</dimen>
+    <dimen name="ikon_kecil">20dp</dimen>
+</resources>

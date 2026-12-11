@@ -27,7 +27,8 @@ import java.util.Set;
 public class KelasDetailActivity extends AppCompatActivity {
 
     private BarisAdapter<Siswa> adapter;
-    private TextView tvKelas, tvKosong;
+    private TextView tvKelas;
+    private View tvKosong;
     private List<Siswa> siswaDiKelas = new ArrayList<>();
     private long idKelas, idKelasAjaran;
     private String kodeKelas, namaKelas;

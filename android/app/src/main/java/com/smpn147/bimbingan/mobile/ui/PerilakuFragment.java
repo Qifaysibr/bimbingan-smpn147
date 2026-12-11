@@ -26,7 +26,7 @@ public class PerilakuFragment extends Fragment {
     private BarisAdapter<CatatanPerilaku> adapter;
     private List<CatatanPerilaku> semua;
     private EditText etCari;
-    private TextView tvKosong;
+    private View tvKosong;
 
     @Nullable
     @Override

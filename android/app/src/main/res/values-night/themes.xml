@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Bimbingan" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Token warna otomatis dari values-night/colors.xml -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/surface_container</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/background</item>
+
+        <item name="toolbarStyle">@style/Widget.Bimbingan.Toolbar</item>
+        <item name="materialCardViewStyle">@style/Widget.Bimbingan.Card</item>
+        <item name="floatingActionButtonStyle">@style/Widget.Bimbingan.Fab</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Bimbingan</item>
+    </style>
+</resources>
