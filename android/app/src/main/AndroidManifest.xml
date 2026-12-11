@@ -31,6 +31,7 @@
         <activity android:name=".ui.KelasDetailActivity" />
         <activity android:name=".ui.TahunAjaranActivity" />
         <activity android:name=".ui.LaporanActivity" />
+        <activity android:name=".ui.GuruActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

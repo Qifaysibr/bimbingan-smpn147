@@ -57,6 +57,7 @@
     <string name="kosong">Belum ada data</string>
     <string name="muat_gagal">Gagal memuat: %1$s</string>
 
+    <string name="guru">Data Guru</string>
     <string name="guru_nip">NIP (opsional)</string>
     <string name="guru_nama">Nama guru</string>
     <string name="guru_telepon">No. telepon (opsional)</string>

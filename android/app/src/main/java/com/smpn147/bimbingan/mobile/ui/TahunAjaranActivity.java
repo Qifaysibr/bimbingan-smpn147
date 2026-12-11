@@ -5,6 +5,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
@@ -53,7 +54,7 @@ public class TahunAjaranActivity extends AppCompatActivity {
         Db.jalankan(Repositori::daftarTahunAjaran, new Db.Selesai<List<TahunAjaran>>() {
             @Override
             public void selesai(List<TahunAjaran> daftar) {
-                if (!isAdded()) return;
+                if (isFinishing()) return;
                 adapter.submit(daftar);
                 TextView kosong = findViewById(R.id.tvKosong);
                 kosong.setVisibility(daftar.isEmpty() ? View.VISIBLE : View.GONE);
@@ -61,7 +62,7 @@ public class TahunAjaranActivity extends AppCompatActivity {
 
             @Override
             public void gagal(Exception e) {
-                if (isAdded()) Toast.makeText(TahunAjaranActivity.this,
+                if (!isFinishing()) Toast.makeText(TahunAjaranActivity.this,
                         getString(R.string.muat_gagal, e.getMessage()), Toast.LENGTH_LONG).show();
             }
         });

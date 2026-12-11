@@ -1,5 +1,6 @@
 package com.smpn147.bimbingan.mobile.ui;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -20,10 +21,10 @@ public class GuruFormActivity extends AppCompatActivity {
     private TextInputEditText etNip, etNama, etTelepon;
     private long id = 0;
 
-    public static void mulai(AppCompatActivity activity, long idGuru) {
-        Intent i = new Intent(activity, GuruFormActivity.class);
+    public static void mulai(Context context, long idGuru) {
+        Intent i = new Intent(context, GuruFormActivity.class);
         i.putExtra(EXTRA_ID, idGuru);
-        activity.startActivity(i);
+        context.startActivity(i);
     }
 
     @Override
