@@ -1,0 +1,59 @@
+import com.smpn147.bimbingan.mobile.db.*;
+import com.smpn147.bimbingan.mobile.model.Models.*;
+import java.time.LocalDate;
+import java.util.List;
+
+public class UjiSemua {
+    static int ok = 0, gagal = 0;
+    interface Cek { Object ambil() throws Exception; }
+    static void uji(String nama, Cek c) {
+        try {
+            Object hasil = c.ambil();
+            String info = hasil instanceof List<?> l ? l.size() + " baris" : String.valueOf(hasil);
+            System.out.printf("OK   %-28s %s%n", nama, info);
+            ok++;
+        } catch (Exception e) {
+            System.out.printf("GAGAL %-27s %s%n", nama, e.getMessage());
+            gagal++;
+        }
+    }
+    public static void main(String[] a) throws Exception {
+        Db.init();
+        uji("login(admin)", () -> {
+            Akun ak = Repositori.login("admin@bimbingan.test", "admin123");
+            return ak == null ? "null" : ak.role() + "/guru=" + ak.idGuru();
+        });
+        uji("daftarSiswa", () -> Repositori.daftarSiswa(null));
+        uji("daftarSiswa(cari)", () -> Repositori.daftarSiswa("a"));
+        uji("siswaById", () -> Repositori.siswaById(1).nama());
+        uji("daftarKelas", () -> Repositori.daftarKelas());
+        uji("daftarTahunAjaran", () -> Repositori.daftarTahunAjaran());
+        TahunAjaran ta = Repositori.tahunAjaranAktif();
+        uji("tahunAjaranAktif", () -> ta == null ? "null" : ta.toString());
+        uji("daftarKelasAjaran", () -> Repositori.daftarKelasAjaran(ta.id()));
+        List<KelasAjaran> ka = Repositori.daftarKelasAjaran(ta.id());
+        uji("siswaDiKelasAjaran", () -> Repositori.siswaDiKelasAjaran(ka.get(0).id()));
+        uji("daftarGuru", () -> Repositori.daftarGuru());
+        uji("daftarJenisBimbingan", () -> RepositoriBimbingan.daftarJenisBimbingan());
+        uji("daftarBimbingan", () -> RepositoriBimbingan.daftarBimbingan(null, 0, 0));
+        uji("daftarBimbingan(cari)", () -> RepositoriBimbingan.daftarBimbingan("konseling", 0, 0));
+        List<Bimbingan> bim = RepositoriBimbingan.daftarBimbingan(null, 0, 0);
+        uji("bimbinganById", () -> RepositoriBimbingan.bimbinganById(bim.get(0).id()));
+        uji("daftarCatatan", () -> RepositoriBimbingan.daftarCatatan(0, 0));
+        List<CatatanPerilaku> cat = RepositoriBimbingan.daftarCatatan(0, 0);
+        uji("catatanById", () -> RepositoriBimbingan.catatanById(cat.get(0).id()));
+        uji("daftarStatusPerilaku", () -> RepositoriBimbingan.daftarStatusPerilaku());
+        uji("bimbinganRentang", () -> RepositoriBimbingan.daftarBimbinganRentang(
+                LocalDate.now().minusDays(60), LocalDate.now()));
+        uji("rekapPerilaku", () -> RepositoriBimbingan.rekapPerilaku(0));
+        uji("rekapPerilaku(kelas)", () -> RepositoriBimbingan.rekapPerilaku(ka.get(0).id()));
+        uji("statistik", () -> {
+            Statistik s = RepositoriBimbingan.statistik();
+            return "siswa=" + s.totalSiswa() + " guru=" + s.totalGuru() + " kelas=" + s.totalKelas()
+                 + " bimBulanIni=" + s.bimbinganBulanIni() + " catBulanIni=" + s.catatanBulanIni()
+                 + " perhatian=" + s.siswaPerluPerhatian();
+        });
+        System.out.println("\nHASIL: " + ok + " OK, " + gagal + " GAGAL");
+        if (gagal > 0) System.exit(1);
+    }
+}

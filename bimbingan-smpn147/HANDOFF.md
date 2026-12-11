@@ -50,6 +50,10 @@
 - **DATABASE_URL harus dinormalisasi**: URI Neon `postgresql://user:sandi@host/db`
   diubah `Db.koneksi()` menjadi `jdbc:postgresql://host/db` dan kredensial
   dikirim terpisah (URL-decode). Tanpa ini: `No suitable driver found`.
+- **Hati-hati text block Java**: spasi di akhir baris dibuang, jadi
+  `select """ + KOLOM` menjadi `selects.` → pakai literal `"select " + KOLOM`.
+- Uji cepat tanpa HP: `cd android/tools/uji-db && ./jalankan.sh` menjalankan
+  seluruh method repositori (kode asli) ke DB Neon dan melaporkan OK/GAGAL.
 - Diuji dengan JVM tanpa modul `java.management`
   (`java --limit-modules java.base,java.sql`): 42.7.4 gagal, 42.7.13 sukses
   konek ke Neon + login role ADMIN.
