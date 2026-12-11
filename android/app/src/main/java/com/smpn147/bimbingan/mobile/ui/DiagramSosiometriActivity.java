@@ -47,7 +47,8 @@ public class DiagramSosiometriActivity extends AppCompatActivity {
 
         diagram = findViewById(R.id.sosiometri);
         TextView tvRingkasan = findViewById(R.id.tvRingkasan);
-        muat(idSosiometri, tvRingkasan);
+        long idKegiatan = getIntent().getLongExtra(EXTRA_ID, 0);
+        muat(idKegiatan, tvRingkasan);
     }
 
     private void muat(long id, TextView tvRingkasan) {
