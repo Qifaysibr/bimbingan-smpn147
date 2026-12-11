@@ -55,6 +55,39 @@ Akun demo (dibuat `sql/02_seed_demo.sql`):
 > Ganti kata sandi akun demo sebelum dipakai di sekolah, misalnya
 > `update tb_akun set password_hash = crypt('sandi-baru', gen_salt('bf')) where email = '...';`
 
+### Membuat paket Windows (.exe) tanpa Java
+
+Untuk komputer sekolah yang tidak punya Java, aplikasi bisa dibungkus menjadi
+`.exe` yang membawa runtime Java sendiri:
+
+```bash
+./tools-exe/buat-exe.sh          # butuh wine + JDK Windows (diunduh otomatis)
+JRE_PENUH=1 ./tools-exe/buat-exe.sh   # tanpa wine, pakai JRE lengkap (~146 MB)
+```
+
+Hasil di `dist-exe/`:
+
+| Berkas | Isi |
+| --- | --- |
+| `BimbinganSMPN147/BimbinganSMPN147.exe` | Launcher Windows (dibuat Launch4j) |
+| `BimbinganSMPN147/jre/` | Runtime Java 21 khusus Windows, 64-bit (~50 MB hasil jlink) |
+| `BimbinganSMPN147/config/db.properties` | Diisi otomatis dari `.env.local` |
+| `BimbinganSMPN147-windows-x64.zip` | Paket siap bagikan (~35 MB) |
+
+Pengguna cukup mengekstrak zip lalu klik dua kali `BimbinganSMPN147.exe` —
+**tanpa memasang Java**. Folder `jre/` harus tetap di sebelah `.exe`. Aplikasi
+masih butuh internet karena database berada di Neon.
+
+Catatan teknis:
+
+- Build dilakukan di Linux: `jpackage` tidak bisa cross-compile ke Windows,
+  jadi launcher memakai Launch4j + runtime Windows hasil `jlink` (dijalankan
+  lewat wine). Tanpa wine, skrip memakai JRE Windows lengkap dari Adoptium.
+- Modul runtime sengaja menyertakan `jdk.crypto.ec`; tanpa itu koneksi TLS ke
+  Neon gagal dengan `handshake_failure`.
+- `.exe` tidak ditandatangani, jadi Windows SmartScreen bisa memperingatkan
+  (`More info` > `Run anyway`).
+
 ---
 
 ## 3. Konfigurasi koneksi
@@ -112,6 +145,7 @@ Keamanan:
 ```
 bimbingan-smpn147/
 ├── .neon                        # tautan project/branch Neon (bukan rahasia)
+├── tools-exe/buat-exe.sh        # pembuat paket Windows (.exe)
 ├── neon.ts                      # konfigurasi layanan Neon (dibuat neon init)
 ├── package.json                 # skrip npm: build/start/test/db:migrate
 ├── .env.local                   # DATABASE_URL dkk (TIDAK di-commit)

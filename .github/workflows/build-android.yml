@@ -1,0 +1,75 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'sql/**'
+      - '.github/workflows/build-android.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+  workflow_dispatch:        # bisa dijalankan manual dari tab Actions
+
+# Batalkan build lama bila ada push baru ke branch yang sama
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  assembleDebug:
+    name: Assemble Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    env:
+      # Dibaca oleh app/build.gradle → buildConfigField DATABASE_URL.
+      # Bila secret kosong: APK tetap ter-build, tapi tidak bisa konek ke Neon
+      # saat dijalankan di HP (lihat step "Peringatan").
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # gradle-wrapper.jar tidak di-commit (biner) → workflow memasang Gradle
+      # 8.7 langsung (AGP 8.5.2 butuh Gradle 8.7+). Untuk build lokal:
+      #   cd android && gradle wrapper --gradle-version 8.7
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Info toolchain (untuk debug log)
+        run: |
+          java -version
+          gradle --version
+
+      - name: Peringatan bila DATABASE_URL kosong
+        if: env.DATABASE_URL == ''
+        run: echo "::warning::DATABASE_URL kosong — APK ter-build tapi tidak bisa konek ke Neon saat runtime."
+
+      - name: Assemble debug APK
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Ringkasan APK
+        run: |
+          ls -lh app/build/outputs/apk/debug/
+          echo "### APK berhasil dibangun 🎉" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh app/build/outputs/apk/debug/*.apk | awk '{print "- `" $9 "` — " $5}' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30

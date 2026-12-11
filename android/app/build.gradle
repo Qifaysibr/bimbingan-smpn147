@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// DATABASE_URL diambil dari .env.local proyek desktop (folder induk),
+// atau dari environment variable DATABASE_URL, agar tidak di-commit.
+def envFile = rootProject.file('../.env.local')
+def dbUrl = ''
+if (envFile.exists()) {
+    envFile.eachLine { line ->
+        def m = (line =~ /^\s*DATABASE_URL\s*=\s*(.*)$/)
+        if (m.find()) dbUrl = m.group(1).trim()
+    }
+}
+if (System.getenv('DATABASE_URL')) dbUrl = System.getenv('DATABASE_URL')
+dbUrl = dbUrl.replaceAll(/^"|"$/, '')
+
+android {
+    namespace 'com.smpn147.bimbingan.mobile'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.smpn147.bimbingan.mobile"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        buildConfigField "String", "DATABASE_URL", "\"${dbUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources.excludes += ['META-INF/LICENSE*', 'META-INF/NOTICE*']
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    // Driver JDBC PostgreSQL yang sama dengan aplikasi desktop (murni Java,
+    // dapat dijalankan di Android). Koneksi tetap lewat endpoint pooled Neon.
+    implementation 'org.postgresql:postgresql:42.7.4'
+}

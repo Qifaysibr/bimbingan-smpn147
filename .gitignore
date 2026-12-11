@@ -7,3 +7,7 @@ out/
 *.class
 lib/*.jar
 node_modules/
+
+# paket Windows (.exe) dan cache build-nya
+dist-exe/
+.cache-exe/

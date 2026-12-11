@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bimbingan SMPN 147</string>
+
+    <string name="email">Email</string>
+    <string name="sandi">Kata sandi</string>
+    <string name="masuk">Masuk</string>
+    <string name="keluar">Keluar</string>
+    <string name="simpan">Simpan</string>
+    <string name="batal">Batal</string>
+    <string name="hapus">Hapus</string>
+    <string name="ubah">Ubah</string>
+    <string name="cari">Cari…</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_siswa">Siswa</string>
+    <string name="nav_bimbingan">Bimbingan</string>
+    <string name="nav_perilaku">Perilaku</string>
+    <string name="nav_kelas">Kelas</string>
+
+    <string name="stat_siswa">Siswa aktif</string>
+    <string name="stat_guru">Guru</string>
+    <string name="stat_kelas">Kelas</string>
+    <string name="stat_bimbingan">Bimbingan bulan ini</string>
+    <string name="stat_catatan">Catatan bulan ini</string>
+    <string name="stat_perhatian">Siswa perlu perhatian (30 hari)</string>
+
+    <string name="nis">NIS</string>
+    <string name="nisn">NISN (opsional)</string>
+    <string name="nama">Nama lengkap</string>
+    <string name="jenis_kelamin">Jenis kelamin</string>
+    <string name="tempat_lahir">Tempat lahir (opsional)</string>
+    <string name="tanggal_lahir">Tanggal lahir</string>
+    <string name="alamat">Alamat (opsional)</string>
+    <string name="telepon">No. telepon (opsional)</string>
+    <string name="status_siswa">Status siswa</string>
+    <string name="siswa_baru">Tambah Siswa</string>
+    <string name="siswa_ubah">Ubah Siswa</string>
+
+    <string name="bimbingan_baru">Bimbingan Baru</string>
+    <string name="bimbingan_ubah">Ubah Bimbingan</string>
+    <string name="pilih_siswa">Siswa</string>
+    <string name="pilih_guru">Guru pembimbing</string>
+    <string name="pilih_jenis">Jenis bimbingan</string>
+    <string name="tanggal_bimbingan">Tanggal</string>
+    <string name="tujuan">Tujuan</string>
+    <string name="catatan">Catatan</string>
+    <string name="hasil">Hasil</string>
+    <string name="tindak_lanjut">Tindak lanjut</string>
+
+    <string name="perilaku_baru">Catatan Perilaku</string>
+    <string name="perilaku_ubah">Ubah Catatan</string>
+    <string name="pilih_status">Status perilaku</string>
+    <string name="tanggal_kejadian">Tanggal kejadian</string>
+    <string name="deskripsi">Deskripsi</string>
+
+    <string name="kosong">Belum ada data</string>
+    <string name="muat_gagal">Gagal memuat: %1$s</string>
+
+    <string name="guru_nip">NIP (opsional)</string>
+    <string name="guru_nama">Nama guru</string>
+    <string name="guru_telepon">No. telepon (opsional)</string>
+    <string name="guru_ubah">Ubah Guru</string>
+    <string name="guru_hapus">Hapus Guru</string>
+
+    <string name="laporan">Laporan &amp; Ekspor</string>
+    <string name="jenis_laporan">Jenis laporan</string>
+    <string name="laporan_perilaku">Perilaku per siswa</string>
+    <string name="laporan_bimbingan">Bimbingan per tanggal</string>
+    <string name="tanggal_mulai">Tanggal mulai</string>
+    <string name="tanggal_selesai">Tanggal selesai</string>
+    <string name="ekspor_csv">Ekspor CSV</string>
+    <string name="csv_tersimpan">CSV tersimpan: %1$s</string>
+    <string name="ekspor_gagal">Ekspor gagal: %1$s</string>
+
+    <string name="kelola_guru">Kelola Guru</string>
+    <string name="guru_baru">Tambah Guru</string>
+    <string name="nip_guru">NIP (opsional)</string>
+    <string name="nama_guru">Nama guru</string>
+    <string name="jk_guru">Jenis kelamin</string>
+    <string name="telepon_guru">No. telepon (opsional)</string>
+    <string name="hapus_guru">Hapus guru</string>
+    <string name="guru_tersimpan">Guru tersimpan</string>
+
+    <string name="kelola_kelas">Kelola Kelas</string>
+    <string name="kelas_baru">Tambah Kelas</string>
+    <string name="kelas_ubah">Ubah Kelas</string>
+    <string name="kode_kelas">Kode kelas (mis. 7A)</string>
+    <string name="nama_kelas">Nama kelas</string>
+    <string name="tingkat">Tingkat</string>
+    <string name="wali_kelas">Wali kelas</string>
+    <string name="tanpa_wali">— tanpa wali —</string>
+    <string name="kelola_tahun_ajaran">Kelola Tahun Ajaran</string>
+    <string name="tahun_ajaran_aktif">Tahun ajaran aktif</string>
+    <string name="belum_ada_tahun_ajaran">Belum ada tahun ajaran aktif — buka Kelola Tahun Ajaran</string>
+    <string name="tambah_tahun_ajaran">Tambah Tahun Ajaran</string>
+    <string name="tahun_mulai">Tahun mulai (mis. 2024)</string>
+    <string name="semester">Semester</string>
+    <string name="jadikan_aktif">Jadikan aktif</string>
+    <string name="tambah_siswa_kelas">Tambah siswa ke kelas</string>
+    <string name="keluarkan_kelas">Keluarkan dari kelas</string>
+    <string name="hapus_kelas">Hapus kelas</string>
+    <string name="terhapus">Terhapus</string>
+    <string name="tersimpan">Tersimpan</string>
+</resources>
