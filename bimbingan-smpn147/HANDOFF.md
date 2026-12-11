@@ -42,6 +42,18 @@
   sebaiknya ditempel ulang tanpa newline).
 - Tanpa secret: build tetap sukses, APK tidak bisa konek DB.
 
+## Catatan kompatibilitas Android (penting)
+
+- **pgjdbc wajib >= 42.7.13.** Versi lama memanggil
+  `java.lang.management.ManagementFactory` di jalur koneksi; ART tidak punya
+  paket itu → `NoClassDefFoundError` tepat saat login. Jangan turunkan versi.
+- **DATABASE_URL harus dinormalisasi**: URI Neon `postgresql://user:sandi@host/db`
+  diubah `Db.koneksi()` menjadi `jdbc:postgresql://host/db` dan kredensial
+  dikirim terpisah (URL-decode). Tanpa ini: `No suitable driver found`.
+- Diuji dengan JVM tanpa modul `java.management`
+  (`java --limit-modules java.base,java.sql`): 42.7.4 gagal, 42.7.13 sukses
+  konek ke Neon + login role ADMIN.
+
 ## Sisa pekerjaan
 
 1. Pasang APK (`app-debug.apk`) di HP dan uji alur nyata (login → CRUD).
