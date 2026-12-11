@@ -16,7 +16,7 @@ public final class Session {
 
     public static void simpan(Context c, Akun a) {
         prefs(c).edit()
-                .putLong("id_akun", a.id())
+                .putString("id_akun", a.id())
                 .putString("email", a.email())
                 .putLong("id_guru", a.idGuru())
                 .putString("role", a.role())
@@ -27,7 +27,7 @@ public final class Session {
         return prefs(c).contains("id_akun");
     }
 
-    public static long idAkun(Context c)  { return prefs(c).getLong("id_akun", 0); }
+    public static String idAkun(Context c) { return prefs(c).getString("id_akun", ""); }
     public static long idGuru(Context c)  { return prefs(c).getLong("id_guru", 0); }
     public static String role(Context c)  { return prefs(c).getString("role", ""); }
     public static String email(Context c) { return prefs(c).getString("email", ""); }

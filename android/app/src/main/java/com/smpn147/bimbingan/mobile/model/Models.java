@@ -34,7 +34,8 @@ public final class Models {
     public record SiswaKelas(long id, long idSiswa, long idKelasAjaran,
                              LocalDate tanggalMasuk, String status) {}
 
-    public record Akun(long id, String email, long idGuru, String role) {}
+    /** id = UUID tb_akun (skema kanonik), disimpan sebagai teks. */
+    public record Akun(String id, String email, long idGuru, String role) {}
 
     public record JenisBimbingan(long id, String nama, String deskripsi) {
         @Override public String toString() { return nama; }
