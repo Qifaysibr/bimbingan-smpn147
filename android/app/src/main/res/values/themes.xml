@@ -64,7 +64,7 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Bimbingan.Fab</item>
     </style>
 
-    <style name="ShapeAppearance.Bimbingan.Fab">
+    <style name="ShapeAppearance.Bimbingan.Fab" parent="ShapeAppearance.Material3.Corner.Large">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>
