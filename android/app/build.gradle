@@ -56,5 +56,8 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     // Driver JDBC PostgreSQL yang sama dengan aplikasi desktop (murni Java,
     // dapat dijalankan di Android). Koneksi tetap lewat endpoint pooled Neon.
-    implementation 'org.postgresql:postgresql:42.7.4'
+    // 42.7.13+ wajib: versi lebih lama mereferensikan java.lang.management
+    // (tidak ada di ART) sehingga koneksi gagal NoClassDefFoundError.
+    // Lihat pgjdbc PR #4069 (rilis 42.7.13).
+    implementation 'org.postgresql:postgresql:42.7.13'
 }
