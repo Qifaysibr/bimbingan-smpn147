@@ -70,7 +70,7 @@ public final class FormKit {
         field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Theme.BORDER),
                 new EmptyBorder(5, 9, 5, 9)));
-        field.setPreferredSize(new Dimension(180, 32));
+        field.setPreferredSize(new Dimension(180, Theme.scaled(32)));
     }
 
     public static JTextArea area(int baris) {
@@ -97,7 +97,7 @@ public final class FormKit {
         combo.setFont(Theme.font(11.5, Font.PLAIN));
         combo.setForeground(Theme.TEXT);
         combo.setBackground(Color.WHITE);
-        combo.setPreferredSize(new Dimension(180, 32));
+        combo.setPreferredSize(new Dimension(180, Theme.scaled(32)));
         combo.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         return combo;
     }
@@ -107,7 +107,7 @@ public final class FormKit {
         combo.setFont(Theme.font(11.5, Font.PLAIN));
         combo.setForeground(Theme.TEXT);
         combo.setBackground(Color.WHITE);
-        combo.setPreferredSize(new Dimension(180, 32));
+        combo.setPreferredSize(new Dimension(180, Theme.scaled(32)));
         combo.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         return combo;
     }

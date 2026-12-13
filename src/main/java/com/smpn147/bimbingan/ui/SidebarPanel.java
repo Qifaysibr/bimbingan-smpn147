@@ -51,6 +51,7 @@ public class SidebarPanel extends JPanel {
         addNav(content, "pencatatan", "Pencatatan Perilaku", Icons.Type.CLIPBOARD);
         addNav(content, "bimbingan", "Bimbingan Siswa", Icons.Type.MESSAGE);
         addNav(content, "sosiometri", "Sosiometri", Icons.Type.SHARE);
+        addNav(content, "vote", "Vote Sosiometri", Icons.Type.USER_CHECK);
 
         addNavLabel(content, "VISUALISASI & LAPORAN");
         addNav(content, "diagram", "Diagram Sosiometri", Icons.Type.NETWORK);

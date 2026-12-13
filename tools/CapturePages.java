@@ -11,6 +11,7 @@ import com.smpn147.bimbingan.forms.pages.PencatatanPage;
 import com.smpn147.bimbingan.forms.pages.SiswaPage;
 import com.smpn147.bimbingan.forms.pages.SosiometriPage;
 import com.smpn147.bimbingan.forms.pages.StatusPerilakuPage;
+import com.smpn147.bimbingan.forms.pages.VoteSosiometriPage;
 import com.smpn147.bimbingan.model.Models.Pengguna;
 import java.awt.Color;
 import java.awt.Component;
@@ -43,7 +44,8 @@ public class CapturePages {
         Page[] daftar = {
             new DashboardPage(), new SiswaPage(), new KelasPage(), new GuruPage(),
             new StatusPerilakuPage(), new PencatatanPage(), new BimbinganPage(),
-            new SosiometriPage(), new DiagramPage(), new LaporanPage()
+            new SosiometriPage(), new DiagramPage(), new LaporanPage(),
+            new VoteSosiometriPage()
         };
 
         new File(FOLDER).mkdirs();

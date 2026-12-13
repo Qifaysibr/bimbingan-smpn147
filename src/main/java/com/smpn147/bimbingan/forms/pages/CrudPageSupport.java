@@ -62,8 +62,8 @@ final class CrudPageSupport {
     /** Kartu formulir dengan lebar tetap. */
     static RoundedPanel kartuForm(String judul, String subjudul, JComponent isi) {
         RoundedPanel kartu = FormKit.card(judul, Icons.Type.EDIT, subjudul, isi);
-        kartu.setPreferredSize(new Dimension(360, 480));
-        kartu.setMinimumSize(new Dimension(320, 320));
+        kartu.setPreferredSize(new Dimension(Theme.scaled(360), Theme.scaled(480)));
+        kartu.setMinimumSize(new Dimension(Theme.scaled(320), Theme.scaled(320)));
         return kartu;
     }
 

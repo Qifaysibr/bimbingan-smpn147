@@ -53,8 +53,12 @@ public class LoginForm extends JFrame {
     public LoginForm() {
         setTitle("Masuk - Aplikasi Bimbingan Siswa SMPN 147");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(960, 600);
-        setMinimumSize(new Dimension(880, 560));
+        double faktor = Theme.skala() / Theme.SKALA_MINIMUM;
+        int lebar = (int) Math.min(Math.round(960 * faktor), 1200);
+        int tinggi = (int) Math.min(Math.round(600 * faktor), 820);
+        setSize(lebar, tinggi);
+        setMinimumSize(new Dimension(Math.min(Theme.scaled(880), lebar),
+                Math.min(Theme.scaled(560), tinggi)));
         setLocationRelativeTo(null);
 
         JPanel root = new JPanel(new BorderLayout());
@@ -75,7 +79,7 @@ public class LoginForm extends JFrame {
     private JPanel bangunPanelMerek() {
         JPanel panel = new GradientPanel();
         panel.setLayout(new GridBagLayout());
-        panel.setPreferredSize(new Dimension(400, 0));
+        panel.setPreferredSize(new Dimension(Theme.scaled(400), 0));
 
         JPanel isi = new JPanel();
         isi.setOpaque(false);
@@ -140,7 +144,7 @@ public class LoginForm extends JFrame {
         baris.add(Box.createHorizontalStrut(10));
         baris.add(teksLabel);
         baris.add(Box.createHorizontalGlue());
-        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        baris.setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.scaled(22)));
         return baris;
     }
 
@@ -165,8 +169,8 @@ public class LoginForm extends JFrame {
         JPanel kolomSandi = kolom("Kata sandi", passwordField, null);
 
         AppButton masuk = tombolMasuk;
-        masuk.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
-        masuk.setPreferredSize(new Dimension(320, 38));
+        masuk.setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.scaled(38)));
+        masuk.setPreferredSize(new Dimension(320, Theme.scaled(38)));
         masuk.setAlignmentX(LEFT_ALIGNMENT);
         masuk.addActionListener(e -> prosesMasuk());
 
@@ -197,15 +201,15 @@ public class LoginForm extends JFrame {
         panel.setOpaque(false);
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setAlignmentX(LEFT_ALIGNMENT);
-        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 62));
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.scaled(62)));
 
         JLabel judul = Ui.label(label, 9.5, Font.BOLD, Theme.SLATE_600);
         judul.setAlignmentX(LEFT_ALIGNMENT);
         judul.setBorder(new EmptyBorder(0, 0, 4, 0));
 
         input.setAlignmentX(LEFT_ALIGNMENT);
-        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
-        input.setPreferredSize(new Dimension(340, 36));
+        input.setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.scaled(36)));
+        input.setPreferredSize(new Dimension(340, Theme.scaled(36)));
 
         if (input instanceof PlaceholderTextField teks) {
             teks.setPlaceholder(placeholder == null ? "" : placeholder);
@@ -233,7 +237,7 @@ public class LoginForm extends JFrame {
         kartu.setArc(8);
         kartu.setBorder(new EmptyBorder(10, 12, 10, 12));
         kartu.setAlignmentX(LEFT_ALIGNMENT);
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 92));
+        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.scaled(92)));
 
         JPanel isi = new JPanel();
         isi.setOpaque(false);

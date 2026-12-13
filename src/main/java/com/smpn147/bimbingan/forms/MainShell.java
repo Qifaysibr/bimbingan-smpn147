@@ -13,6 +13,7 @@ import com.smpn147.bimbingan.forms.pages.PencatatanPage;
 import com.smpn147.bimbingan.forms.pages.SiswaPage;
 import com.smpn147.bimbingan.forms.pages.SosiometriPage;
 import com.smpn147.bimbingan.forms.pages.StatusPerilakuPage;
+import com.smpn147.bimbingan.forms.pages.VoteSosiometriPage;
 import com.smpn147.bimbingan.model.Models.Pengguna;
 import com.smpn147.bimbingan.ui.HeaderPanel;
 import com.smpn147.bimbingan.ui.Icons;
@@ -22,6 +23,8 @@ import com.smpn147.bimbingan.ui.Theme;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -50,8 +53,15 @@ public class MainShell extends JFrame {
         setTitle("Aplikasi Bimbingan Siswa SMPN 147"
                 + (pengguna == null ? "" : " - " + pengguna.namaGuru()));
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1366, 768);
-        setMinimumSize(new Dimension(1180, 700));
+        // Jendela dibuka sesuai ukuran layar supaya UI yang sudah diskalakan
+        // tetap terlihat besar dan proporsional saat dimaksimalkan.
+        Rectangle batas = layarTersedia();
+        double faktor = Theme.skala() / Theme.SKALA_MINIMUM;
+        int lebar = (int) Math.min(Math.round(Theme.LEBAR_DESAIN * faktor), batas.width * 0.94);
+        int tinggi = (int) Math.min(Math.round(Theme.TINGGI_DESAIN * faktor), batas.height * 0.92);
+        setSize(lebar, tinggi);
+        setMinimumSize(new Dimension(Math.min(Theme.scaled(1180), lebar),
+                Math.min(Theme.scaled(700), tinggi)));
         setLocationRelativeTo(null);
 
         daftarkanHalaman();
@@ -75,6 +85,14 @@ public class MainShell extends JFrame {
         buka("dashboard");
     }
 
+    private static Rectangle layarTersedia() {
+        try {
+            return GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        } catch (RuntimeException e) {
+            return new Rectangle(0, 0, Theme.LEBAR_DESAIN, Theme.TINGGI_DESAIN);
+        }
+    }
+
     private void daftarkanHalaman() {
         pabrik.put("dashboard", DashboardPage::new);
         pabrik.put("siswa", SiswaPage::new);
@@ -84,6 +102,7 @@ public class MainShell extends JFrame {
         pabrik.put("pencatatan", PencatatanPage::new);
         pabrik.put("bimbingan", BimbinganPage::new);
         pabrik.put("sosiometri", SosiometriPage::new);
+        pabrik.put("vote", VoteSosiometriPage::new);
         pabrik.put("diagram", DiagramPage::new);
         pabrik.put("laporan", LaporanPage::new);
     }

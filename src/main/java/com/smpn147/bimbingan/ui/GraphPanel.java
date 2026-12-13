@@ -127,26 +127,36 @@ public class GraphPanel extends JPanel {
         if (peserta != null) {
             nama.addAll(peserta);
         }
+        Map<String, Integer> dipilih = new HashMap<>();
         if (pilihan != null) {
             for (Object[] baris : pilihan) {
-                if (baris.length >= 2 && baris[0] != null && baris[1] != null) {
-                    nama.add(baris[0].toString());
-                    nama.add(baris[1].toString());
+                if (baris.length < 2 || baris[0] == null || baris[1] == null) {
+                    continue;
                 }
+                String dari = baris[0].toString();
+                String ke = baris[1].toString();
+                nama.add(dari);
+                nama.add(ke);
+                dipilih.merge(ke, 1, Integer::sum);
             }
         }
+        // Siswa yang terlibat vote didahulukan supaya garis hubungan antar siswa
+        // tidak hilang ketika anggota kelas lebih banyak dari kapasitas diagram.
         List<String> daftar = new ArrayList<>(nama);
-        if (daftar.size() > 14) {
-            daftar = new ArrayList<>(daftar.subList(0, 14));
+        daftar.sort((a, b) -> {
+            int selisih = Integer.compare(dipilih.getOrDefault(b, 0), dipilih.getOrDefault(a, 0));
+            return selisih != 0 ? selisih : a.compareToIgnoreCase(b);
+        });
+        if (daftar.size() > 16) {
+            daftar = new ArrayList<>(daftar.subList(0, 16));
         }
         if (daftar.isEmpty()) {
             repaint();
             return;
         }
 
-        Map<String, Integer> dipilih = new HashMap<>();
         for (String n : daftar) {
-            dipilih.put(n, 0);
+            dipilih.putIfAbsent(n, 0);
         }
         Map<String, Integer> indeks = new HashMap<>();
         for (int i = 0; i < daftar.size(); i++) {

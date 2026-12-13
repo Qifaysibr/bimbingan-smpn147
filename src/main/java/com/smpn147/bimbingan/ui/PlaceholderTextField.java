@@ -32,7 +32,7 @@ public class PlaceholderTextField extends JTextField {
         setOpaque(false);
         setCaretColor(Theme.PRIMARY);
         setBorder(BorderFactory.createEmptyBorder(1, 10, 1, 10));
-        setPreferredSize(new Dimension(120, 32));
+        setPreferredSize(new Dimension(120, Theme.scaled(32)));
         updateInsets();
     }
 
@@ -84,8 +84,8 @@ public class PlaceholderTextField extends JTextField {
     @Override
     public Dimension getPreferredSize() {
         Dimension d = super.getPreferredSize();
-        if (d.height < 32) {
-            d.height = 32;
+        if (d.height < Theme.scaled(32)) {
+            d.height = Theme.scaled(32);
         }
         return d;
     }

@@ -109,7 +109,7 @@ public class AppButton extends JButton {
     @Override
     public Dimension getPreferredSize() {
         Dimension d = super.getPreferredSize();
-        int minHeight = small ? 28 : 32;
+        int minHeight = Theme.scaled(small ? 28 : 32);
         if (d.height < minHeight) {
             d.height = minHeight;
         }

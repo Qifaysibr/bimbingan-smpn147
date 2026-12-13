@@ -31,7 +31,7 @@ public class RoundedComboBox<E> extends JComboBox<E> {
         setOpaque(false);
         setFocusable(false);
         setBorder(BorderFactory.createEmptyBorder(1, 10, 1, 30));
-        setPreferredSize(new Dimension(140, 32));
+        setPreferredSize(new Dimension(140, Theme.scaled(32)));
         setMaximumRowCount(8);
 
         setRenderer(new DefaultListCellRenderer() {
@@ -84,8 +84,8 @@ public class RoundedComboBox<E> extends JComboBox<E> {
     @Override
     public Dimension getPreferredSize() {
         Dimension d = super.getPreferredSize();
-        if (d.height < 32) {
-            d.height = 32;
+        if (d.height < Theme.scaled(32)) {
+            d.height = Theme.scaled(32);
         }
         return d;
     }

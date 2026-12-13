@@ -151,7 +151,7 @@ public final class Ui {
         table.setFont(Theme.font(10.5, Font.PLAIN));
         table.setForeground(Theme.SLATE_700);
         table.setBackground(Color.WHITE);
-        table.setRowHeight(rowHeight);
+        table.setRowHeight(Theme.scaled(rowHeight));
         table.setShowGrid(false);
         table.setShowHorizontalLines(true);
         table.setShowVerticalLines(false);
@@ -169,7 +169,7 @@ public final class Ui {
         JTableHeader header = table.getTableHeader();
         header.setReorderingAllowed(false);
         header.setResizingAllowed(true);
-        header.setPreferredSize(new Dimension(0, 30));
+        header.setPreferredSize(new Dimension(0, Theme.scaled(30)));
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,

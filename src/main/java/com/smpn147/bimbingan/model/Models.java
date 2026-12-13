@@ -85,6 +85,29 @@ public final class Models {
                                   long jumlahDipilih) {
     }
 
+    /** Pertanyaan aktif pada satu kegiatan sosiometri beserta batas pilihan. */
+    public record PertanyaanSosiometri(long id, String kriteria, String pertanyaan, int maksimal) {
+
+        @Override
+        public String toString() {
+            return pertanyaan;
+        }
+    }
+
+    /** Siswa peserta kegiatan: calon pemilih sekaligus calon yang dipilih. */
+    public record PesertaSosiometri(long id, String nis, String nama) {
+
+        @Override
+        public String toString() {
+            return nama + " (" + nis + ")";
+        }
+    }
+
+    /** Satu vote: seorang siswa memilih teman pada kegiatan sosiometri. */
+    public record VoteSosiometri(long id, long idPemilih, String pemilih, String dipilih,
+                                 String alasan, String waktu) {
+    }
+
     /** Pengguna yang sedang login (gabungan tb_akun + tb_user + tb_guru). */
     public record Pengguna(String idAkun, String username, String role, String namaGuru,
                            long idGuru) {

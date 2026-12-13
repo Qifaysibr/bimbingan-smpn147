@@ -28,7 +28,7 @@ public class ChipToggle extends JToggleButton {
     @Override
     public Dimension getPreferredSize() {
         FontMetrics fm = getFontMetrics(getFont());
-        return new Dimension(fm.stringWidth(getText()) + 42, 30);
+        return new Dimension(fm.stringWidth(getText()) + 42, Theme.scaled(30));
     }
 
     @Override

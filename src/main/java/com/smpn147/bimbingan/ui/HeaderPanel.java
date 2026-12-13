@@ -60,8 +60,8 @@ public class HeaderPanel extends JPanel {
         JPanel divider = new JPanel();
         divider.setOpaque(true);
         divider.setBackground(Theme.BORDER);
-        divider.setPreferredSize(new Dimension(1, 30));
-        divider.setMaximumSize(new Dimension(1, 30));
+        divider.setPreferredSize(new Dimension(1, Theme.scaled(30)));
+        divider.setMaximumSize(new Dimension(1, Theme.scaled(30)));
         right.add(divider);
         right.add(Box.createHorizontalStrut(12));
 
@@ -111,9 +111,9 @@ public class HeaderPanel extends JPanel {
 
         BellButton() {
             super(Icons.of(Icons.Type.BELL, Theme.MUTED, 16));
-            setPreferredSize(new Dimension(34, 34));
-            setMinimumSize(new Dimension(34, 34));
-            setMaximumSize(new Dimension(34, 34));
+            setPreferredSize(new Dimension(Theme.scaled(34), Theme.scaled(34)));
+            setMinimumSize(new Dimension(Theme.scaled(34), Theme.scaled(34)));
+            setMaximumSize(new Dimension(Theme.scaled(34), Theme.scaled(34)));
             setContentAreaFilled(false);
             setBorderPainted(false);
             setFocusPainted(false);

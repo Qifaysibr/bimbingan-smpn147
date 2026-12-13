@@ -129,7 +129,8 @@ ditambahkan bila belum ada.
 | **Pencatatan Perilaku** | Input catatan perilaku + filter kelas/kategori/pencarian |
 | **Bimbingan Siswa** | Sesi konseling (rahasia), nomor otomatis `BIM-YYYY-NNN`, hanya Admin & Guru BK |
 | **Sosiometri** | CRUD kegiatan + pertanyaan, ubah status, rekap "dipilih sebanyak" |
-| **Diagram Sosiometri** | Diagram jaringan dari data sungguhan, zoom, cetak, ekspor PNG |
+| **Vote Sosiometri** | Input pilihan siswa (pemilih, cari teman, centang maksimal sesuai kegiatan), daftar vote tercatat, hapus/kosongkan vote |
+| **Diagram Sosiometri** | Diagram jaringan dari data sungguhan (garis muncul dari vote), zoom, cetak, ekspor PNG |
 | **Laporan** | Filter kelas/kategori/tanggal, ringkasan, cetak tabel, ekspor CSV |
 
 Keamanan:
@@ -155,6 +156,8 @@ bimbingan-smpn147/
 ├── sql/
 │   ├── 01_schema.sql            # skema Neon (18 tabel, trigger, view)
 │   ├── 02_seed_demo.sql         # data contoh + 3 akun (bcrypt)
+│   ├── 03_bimbingan_fleksibel.sql  # opsional: bimbingan tanpa guru/jenis
+│   ├── 04_sosiometri_vote.sql   # index + view vw_vote_sosiometri (idempotent)
 │   └── arsip-supabase/          # skema RLS versi Supabase (referensi)
 ├── docs/tangkapan/              # tangkapan layar tiap halaman
 ├── tools/                       # DbCrudTest, RoleTest, UiAudit, CapturePages

@@ -37,8 +37,8 @@ public class NavButton extends JButton {
         setHorizontalAlignment(LEFT);
         setBorder(javax.swing.BorderFactory.createEmptyBorder());
         setAlignmentX(LEFT_ALIGNMENT);
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, 33));
-        setPreferredSize(new Dimension(200, 33));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.scaled(33)));
+        setPreferredSize(new Dimension(200, Theme.scaled(33)));
     }
 
     public void setActive(boolean active) {
@@ -58,7 +58,7 @@ public class NavButton extends JButton {
     @Override
     public Dimension getPreferredSize() {
         Dimension d = super.getPreferredSize();
-        d.height = 33;
+        d.height = Theme.scaled(33);
         return d;
     }
 

@@ -52,20 +52,60 @@ public final class Theme {
     public static final Color RED_TINT_2 = Color.decode("#FEE2E2");
     public static final Color RED_BORDER = Color.decode("#FECACA");
 
-    public static final int SIDEBAR_WIDTH = 232;
-    public static final int HEADER_HEIGHT = 72;
+    public static final int SIDEBAR_WIDTH = 244;
+    public static final int HEADER_HEIGHT = 78;
     public static final int CONTENT_PAD_V = 20;
     public static final int CONTENT_PAD_H = 24;
     public static final int GAP = 14;
+
+    /** Skala minimum: teks 15% lebih besar daripada ukuran desain asli. */
+    public static final double SKALA_MINIMUM = 1.15;
+
+    /** Skala maksimum agar tata letak tetap rapi pada layar sangat besar. */
+    public static final double SKALA_MAKSIMUM = 1.7;
+
+    /** Skala desain acuan: aplikasi dirancang pada jendela 1366x768. */
+    public static final int LEBAR_DESAIN = 1366;
+    public static final int TINGGI_DESAIN = 768;
+
+    private static double skala = SKALA_MINIMUM;
 
     public static final Font BASE_FONT = new Font("Segoe UI", Font.PLAIN, 12);
 
     private Theme() {
     }
 
+    /** Skala UI yang sedang dipakai (font, tinggi baris, lebar sidebar). */
+    public static double skala() {
+        return skala;
+    }
+
+    /**
+     * Ubah skala UI. Panggil sebelum komponen dibuat supaya berlaku menyeluruh.
+     * Nilai di luar rentang wajar akan dipotong.
+     */
+    public static void setSkala(double nilai) {
+        skala = Math.max(0.8, Math.min(2.5, nilai));
+    }
+
+    /**
+     * Skala nyaman menurut ukuran layar: 1366x768 memakai skala minimum, layar
+     * lebih besar otomatis membesar (jendela penuh tidak lagi terlihat kecil).
+     */
+    public static double skalaUntukLayar(int lebar, int tinggi) {
+        double rasio = Math.min(lebar / (double) LEBAR_DESAIN, tinggi / (double) TINGGI_DESAIN);
+        double hasil = SKALA_MINIMUM * rasio;
+        return Math.max(SKALA_MINIMUM, Math.min(SKALA_MAKSIMUM, hasil));
+    }
+
     /** Ukuran px desain dikonversi ke point Swing (96 DPI: 1 px = 0.75 pt). */
     public static Font font(double px, int style) {
-        return BASE_FONT.deriveFont(style, (float) (px * 0.75));
+        return BASE_FONT.deriveFont(style, (float) (px * 0.75 * skala));
+    }
+
+    /** Ukuran tetap (tinggi baris tabel, isian, tombol) yang ikut membesar bersama font. */
+    public static int scaled(int px) {
+        return Math.max(px, (int) Math.round(px * skala));
     }
 
     public static Color alpha(Color color, int a) {
