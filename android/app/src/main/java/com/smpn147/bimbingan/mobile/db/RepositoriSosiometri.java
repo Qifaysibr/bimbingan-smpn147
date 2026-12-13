@@ -32,6 +32,27 @@ public final class RepositoriSosiometri {
     public record HasilSosiometri(String namaKegiatan, String tanggal, String status,
                                   List<NodeSosiometri> node, List<EdgeSosiometri> edge) {}
 
+    /** Satu pertanyaan pada kegiatan sosiometri (baris tb_sosiometri_pertanyaan). */
+    public record Pertanyaan(long id, String kriteria, String pertanyaan, int maksimal) {
+        @Override public String toString() { return pertanyaan; }
+    }
+
+    /** Pertanyaan pertama sebuah kegiatan; {@code null} bila belum ada pertanyaan. */
+    public static Pertanyaan pertanyaan(long idSosiometri) throws Exception {
+        return Db.satu("""
+                select id_pertanyaan, kriteria, pertanyaan, maksimal_pilihan
+                  from public.tb_sosiometri_pertanyaan
+                 where id_sosiometri = ?
+                 order by id_pertanyaan
+                 limit 1
+                """, rs -> new Pertanyaan(
+                        rs.getLong("id_pertanyaan"),
+                        rs.getString("kriteria"),
+                        rs.getString("pertanyaan"),
+                        rs.getInt("maksimal_pilihan")),
+                idSosiometri);
+    }
+
     // ---------- Kegiatan -------------------------------------------------
 
     public static List<Kegiatan> daftarKegiatan() throws Exception {

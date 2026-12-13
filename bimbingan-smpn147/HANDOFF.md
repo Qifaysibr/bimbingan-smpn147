@@ -80,5 +80,7 @@ pemeriksaan kontras mode gelap di perangkat.
 
 1. Pasang APK (`app-debug.apk`) di HP dan uji alur nyata (login → CRUD).
 2. Bila perlu rilis: tambahkan signing config + `assembleRelease` di workflow.
-3. Fitur desktop yang belum ada di mobile: sosiometri, pengguna/role management,
+3. Fitur desktop yang belum ada di mobile: input vote sosiometri (halaman
+   `Vote Sosiometri` di desktop; di mobile baru baca hasil lewat
+   `RepositoriSosiometri.pertanyaan()` + `hasil()`), pengguna/role management,
    pengaturan, cetak laporan PDF (CSV sudah ada).

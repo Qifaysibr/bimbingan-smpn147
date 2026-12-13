@@ -68,6 +68,10 @@ public class UjiSemua {
                 var hasil = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.hasil(idKeg);
                 return hasil.node().size() + " node, " + hasil.edge().size() + " edge";
             });
+            uji("sosiometri:pertanyaan", () -> {
+                var p = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.pertanyaan(idKeg);
+                return p == null ? "null" : p.kriteria() + "/maks " + p.maksimal();
+            });
             uji("sosiometri:hasil(isi)", () -> {
                 var hasil = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.hasil(idKeg);
                 long maks = hasil.node().stream().mapToLong(n -> n.diterima()).max().orElse(0);
