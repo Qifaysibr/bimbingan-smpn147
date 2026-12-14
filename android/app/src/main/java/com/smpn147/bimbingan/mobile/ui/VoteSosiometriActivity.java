@@ -3,6 +3,8 @@ package com.smpn147.bimbingan.mobile.ui;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -44,9 +46,12 @@ public class VoteSosiometriActivity extends AppCompatActivity {
     /** Penjaga agar menerapkan pilihan lama tidak dianggap aksi pengguna. */
     private boolean sedangMuat = false;
 
+    /** Batas baris vote yang digambar sekaligus agar layar tetap ringan. */
+    private static final int MAKS_BARIS_VOTE = 60;
+
     private MaterialAutoCompleteTextView actPemilih;
-    private TextView tvPertanyaan, tvJumlah;
-    private LinearLayout daftarTeman;
+    private TextView tvPertanyaan, tvJumlah, tvVoteJudul;
+    private LinearLayout daftarTeman, daftarVote;
     private Button btnSimpan, btnKosongkan;
 
     public static void mulai(Context c, long idSosiometri, String nama) {
@@ -73,6 +78,8 @@ public class VoteSosiometriActivity extends AppCompatActivity {
         tvPertanyaan = findViewById(R.id.tvPertanyaan);
         tvJumlah = findViewById(R.id.tvJumlah);
         daftarTeman = findViewById(R.id.daftarTeman);
+        daftarVote = findViewById(R.id.daftarVote);
+        tvVoteJudul = findViewById(R.id.tvVoteJudul);
         btnSimpan = findViewById(R.id.btnSimpan);
         btnKosongkan = findViewById(R.id.btnKosongkan);
 
@@ -82,6 +89,7 @@ public class VoteSosiometriActivity extends AppCompatActivity {
         perbaruiJumlah(0);
 
         muat();
+        muatVote();
     }
 
     // ---------- Muat data -------------------------------------------------
@@ -151,6 +159,100 @@ public class VoteSosiometriActivity extends AppCompatActivity {
                         if (isFinishing()) return;
                         Toast.makeText(VoteSosiometriActivity.this,
                                 getString(R.string.muat_gagal, e.getMessage()),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    // ---------- Vote yang sudah tercatat ---------------------------------
+
+    private void muatVote() {
+        Db.jalankan(() -> RepositoriSosiometri.vote(idKegiatan),
+                new Db.Selesai<List<RepositoriSosiometri.VoteTercatat>>() {
+                    @Override
+                    public void selesai(List<RepositoriSosiometri.VoteTercatat> daftar) {
+                        if (isFinishing()) return;
+                        tampilkanVote(daftar);
+                    }
+
+                    @Override
+                    public void gagal(Exception e) {
+                        if (isFinishing()) return;
+                        Toast.makeText(VoteSosiometriActivity.this,
+                                getString(R.string.muat_gagal, e.getMessage()),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private void tampilkanVote(List<RepositoriSosiometri.VoteTercatat> daftar) {
+        daftarVote.removeAllViews();
+
+        java.util.Set<Long> pemilihUnik = new java.util.LinkedHashSet<>();
+        for (RepositoriSosiometri.VoteTercatat v : daftar) pemilihUnik.add(v.idPemilih());
+        tvVoteJudul.setText(getString(R.string.vote_riwayat, pemilihUnik.size()));
+
+        if (daftar.isEmpty()) {
+            TextView kosong = new TextView(this);
+            kosong.setText(R.string.vote_riwayat_kosong);
+            daftarVote.addView(kosong);
+            return;
+        }
+
+        int tampil = Math.min(daftar.size(), MAKS_BARIS_VOTE);
+        for (int i = 0; i < tampil; i++) daftarVote.addView(barisVote(daftar.get(i)));
+        if (daftar.size() > tampil) {
+            TextView sisa = new TextView(this);
+            sisa.setText(getString(R.string.vote_lainnya, daftar.size() - tampil));
+            daftarVote.addView(sisa);
+        }
+    }
+
+    private View barisVote(RepositoriSosiometri.VoteTercatat v) {
+        LinearLayout baris = new LinearLayout(this);
+        baris.setOrientation(LinearLayout.HORIZONTAL);
+        baris.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView isi = new TextView(this);
+        isi.setText(v.pemilih() + " → " + v.dipilih());
+        isi.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        baris.addView(isi);
+
+        Button hapus = new Button(this);
+        hapus.setText(R.string.hapus);
+        hapus.setOnClickListener(x -> hapusVote(v));
+        baris.addView(hapus);
+        return baris;
+    }
+
+    private void hapusVote(RepositoriSosiometri.VoteTercatat v) {
+        long idPilihan = v.idPilihan();
+        Db.jalankan(() -> RepositoriSosiometri.hapusVote(idPilihan),
+                new Db.Selesai<Integer>() {
+                    @Override
+                    public void selesai(Integer jumlah) {
+                        if (isFinishing()) return;
+                        // Bila baris ini milik pemilih yang sedang dibuka, lepas centangnya.
+                        if (pemilih != null && pemilih.id() == v.idPemilih()) {
+                            CheckBox cb = kotak.get(v.idDipilih());
+                            if (cb != null) {
+                                sedangMuat = true;
+                                cb.setChecked(false);
+                                sedangMuat = false;
+                                perbaruiJumlah(jumlahTercentang());
+                            }
+                        }
+                        Toast.makeText(VoteSosiometriActivity.this,
+                                getString(R.string.vote_terhapus), Toast.LENGTH_SHORT).show();
+                        muatVote();
+                    }
+
+                    @Override
+                    public void gagal(Exception e) {
+                        if (isFinishing()) return;
+                        Toast.makeText(VoteSosiometriActivity.this,
+                                getString(R.string.simpan_gagal, e.getMessage()),
                                 Toast.LENGTH_LONG).show();
                     }
                 });
@@ -250,6 +352,7 @@ public class VoteSosiometriActivity extends AppCompatActivity {
                 tombolAktif(true);
                 Toast.makeText(VoteSosiometriActivity.this,
                         getString(R.string.vote_tersimpan), Toast.LENGTH_SHORT).show();
+                muatVote();
             }
 
             @Override
@@ -282,6 +385,7 @@ public class VoteSosiometriActivity extends AppCompatActivity {
                         tombolAktif(true);
                         Toast.makeText(VoteSosiometriActivity.this,
                                 getString(R.string.vote_terhapus), Toast.LENGTH_SHORT).show();
+                        muatVote();
                     }
 
                     @Override

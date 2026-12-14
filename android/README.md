@@ -74,7 +74,10 @@ dibatasi `maksimal_pilihan`).
 3. **Simpan vote** menulis `tb_sosiometri_jawaban` + `tb_sosiometri_pilihan`
    dalam satu transaksi; menyimpan ulang untuk pemilih yang sama mengganti
    pilihan lama. **Kosongkan vote siswa ini** menghapus vote pemilih tersebut.
-4. Kembali ke diagram: data dimuat ulang otomatis (`onResume`).
+4. Kartu **Vote tercatat** di bawah menampilkan semua pilihan yang sudah masuk
+   (pemilih → dipilih) dengan tombol **Hapus** per baris. Bila baris yang
+   dihapus milik pemilih yang sedang dibuka, centangnya ikut dilepas.
+5. Kembali ke diagram: data dimuat ulang otomatis (`onResume`).
 
 Validasi tetap dijaga trigger database (`validate_sosiometri_pilihan()`):
 tidak boleh memilih diri sendiri, siswa di luar kelas, atau melebihi batas.

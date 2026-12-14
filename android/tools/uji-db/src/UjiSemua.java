@@ -83,6 +83,11 @@ public class UjiSemua {
                         .pilihanPemilih(idKeg, orang.get(0).id());
                 return orang.get(0).nama() + " memilih " + dipilih.size() + " teman";
             });
+            uji("sosiometri:vote", () -> {
+                var v = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.vote(idKeg);
+                return v.size() + " baris, pertama: "
+                        + (v.isEmpty() ? "-" : v.get(0).pemilih() + " -> " + v.get(0).dipilih());
+            });
             uji("sosiometri:hasil(isi)", () -> {
                 var hasil = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.hasil(idKeg);
                 long maks = hasil.node().stream().mapToLong(n -> n.diterima()).max().orElse(0);

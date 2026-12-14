@@ -82,6 +82,10 @@
     <string name="vote_pilih_pemilih">Pilih siswa pemilih dulu</string>
     <string name="vote_pilih_minimal">Centang minimal satu teman</string>
     <string name="simpan_gagal">Gagal menyimpan: %1$s</string>
+    <string name="vote_riwayat">Vote tercatat (%1$d siswa)</string>
+    <string name="vote_riwayat_petunjuk">Ketuk Hapus untuk membatalkan satu pilihan.</string>
+    <string name="vote_riwayat_kosong">Belum ada vote tercatat</string>
+    <string name="vote_lainnya">…dan %1$d pilihan lain</string>
 
     <string name="kosong">Belum ada data</string>
     <string name="kosong_hint">Tambahkan data baru lewat tombol di kanan bawah</string>

@@ -133,6 +133,38 @@ public final class RepositoriSosiometri {
         }
     }
 
+    /** Satu pilihan yang sudah tercatat: pemilih -> dipilih. */
+    public record VoteTercatat(long idPilihan, long idPemilih, long idDipilih,
+                               String pemilih, String dipilih) {}
+
+    /** Semua vote tercatat pada satu kegiatan (terbaru dulu). */
+    public static List<VoteTercatat> vote(long idSosiometri) throws Exception {
+        return Db.query("""
+                select p.id_pilihan, j.id_siswa as id_pemilih,
+                       p.id_siswa_dipilih as id_dipilih,
+                       pem.nama_siswa as pemilih, tuj.nama_siswa as dipilih
+                  from public.tb_sosiometri_pilihan p
+                  join public.tb_sosiometri_jawaban j on j.id_jawaban = p.id_jawaban
+                  join public.tb_sosiometri_pertanyaan q on q.id_pertanyaan = j.id_pertanyaan
+                  join public.tb_siswa pem on pem.id_siswa = j.id_siswa
+                  join public.tb_siswa tuj on tuj.id_siswa = p.id_siswa_dipilih
+                 where q.id_sosiometri = ?
+                 order by j.tanggal_jawab desc, pem.nama_siswa, tuj.nama_siswa
+                """, rs -> new VoteTercatat(
+                        rs.getLong("id_pilihan"),
+                        rs.getLong("id_pemilih"),
+                        rs.getLong("id_dipilih"),
+                        rs.getString("pemilih"),
+                        rs.getString("dipilih")),
+                idSosiometri);
+    }
+
+    /** Hapus satu baris vote (satu pilihan teman). */
+    public static int hapusVote(long idPilihan) throws Exception {
+        return Db.perbarui("delete from public.tb_sosiometri_pilihan where id_pilihan = ?",
+                idPilihan);
+    }
+
     /** Hapus seluruh vote seorang siswa pada satu kegiatan. */
     public static int hapusVoteSiswa(long idSosiometri, long idPemilih) throws Exception {
         return Db.perbarui("""
