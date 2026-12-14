@@ -19,10 +19,11 @@ android/
         ├── java/com/smpn147/bimbingan/mobile/
         │   ├── App.java                # Application, inisialisasi Db
         │   ├── db/
-        │   │   ├── Db.java             # koneksi JDBC + helper latar belakang
-        │   │   └── Repositori.java     # login, statistik, siswa, bimbingan
-        │   ├── model/                  # Siswa, Bimbingan
-        │   ├── adapter/                # SiswaAdapter, BimbinganAdapter
+        │   │   ├── Db.java                    # koneksi JDBC + helper latar belakang
+        │   │   ├── Repositori.java            # login, statistik, siswa, kelas, guru
+        │   │   ├── RepositoriBimbingan.java   # bimbingan, perilaku, laporan
+        │   │   └── RepositoriSosiometri.java  # kegiatan, hasil diagram, vote
+        │   ├── model/                  # Models.java (semua record)
         │   └── ui/                     # LoginActivity, MainActivity, fragment + form
         └── res/                        # layout, menu, nilai, ikon adaptif
 ```
@@ -58,7 +59,25 @@ atau buka folder `android/` di Android Studio (File > Open). Hasil:
 
 Fitur yang sudah ada: login (email + sandi, diverifikasi `crypt()` di database),
 dashboard statistik, daftar + cari + tambah/ubah siswa, daftar + cari +
-tambah bimbingan (nomor otomatis `BIM-<tahun>-<nnn>`).
+tambah bimbingan (nomor otomatis `BIM-<tahun>-<nnn>`), data kelas, guru,
+perilaku, laporan + ekspor CSV, serta sosiometri: daftar kegiatan, diagram
+hubungan (sociogram), dan **input vote** (pilih pemilih, centang teman,
+dibatasi `maksimal_pilihan`).
+
+### Alur input vote sosiometri
+
+`Sosiometri` → ketuk kegiatan → tombol **Input Vote** di halaman diagram:
+
+1. Pilih siswa pemilih pada dropdown (daftar siswa aktif di kelas kegiatan).
+2. Centang teman yang dipilih — jumlahnya dibatasi `maksimal_pilihan`;
+   mencentang berlebih langsung ditolak dengan pesan.
+3. **Simpan vote** menulis `tb_sosiometri_jawaban` + `tb_sosiometri_pilihan`
+   dalam satu transaksi; menyimpan ulang untuk pemilih yang sama mengganti
+   pilihan lama. **Kosongkan vote siswa ini** menghapus vote pemilih tersebut.
+4. Kembali ke diagram: data dimuat ulang otomatis (`onResume`).
+
+Validasi tetap dijaga trigger database (`validate_sosiometri_pilihan()`):
+tidak boleh memilih diri sendiri, siswa di luar kelas, atau melebihi batas.
 
 ## Catatan keamanan
 

@@ -68,6 +68,21 @@
     <string name="legenda_dipilih">Dipilih</string>
     <string name="legenda_tidak_dipilih">Belum dipilih</string>
 
+    <!-- Vote sosiometri -->
+    <string name="vote_sosiometri">Input Vote</string>
+    <string name="vote_pemilih">Siswa pemilih</string>
+    <string name="vote_simpan">Simpan vote</string>
+    <string name="vote_kosongkan">Kosongkan vote siswa ini</string>
+    <string name="vote_tersimpan">Vote tersimpan</string>
+    <string name="vote_terhapus">Vote siswa ini dikosongkan</string>
+    <string name="vote_petunjuk">Centang teman yang dipilih. Menyimpan ulang akan mengganti pilihan sebelumnya.</string>
+    <string name="vote_terpilih">%1$d dari %2$d pilihan tercentang</string>
+    <string name="vote_maksimal">Maksimal %1$d pilihan</string>
+    <string name="vote_belum_ada_pertanyaan">Kegiatan ini belum punya pertanyaan sosiometri.</string>
+    <string name="vote_pilih_pemilih">Pilih siswa pemilih dulu</string>
+    <string name="vote_pilih_minimal">Centang minimal satu teman</string>
+    <string name="simpan_gagal">Gagal menyimpan: %1$s</string>
+
     <string name="kosong">Belum ada data</string>
     <string name="kosong_hint">Tambahkan data baru lewat tombol di kanan bawah</string>
 

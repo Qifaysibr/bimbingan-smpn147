@@ -2,6 +2,9 @@ package com.smpn147.bimbingan.mobile.db;
 
 import com.smpn147.bimbingan.mobile.model.Models.*;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.List;
 
 /**
@@ -51,6 +54,131 @@ public final class RepositoriSosiometri {
                         rs.getString("pertanyaan"),
                         rs.getInt("maksimal_pilihan")),
                 idSosiometri);
+    }
+
+    // ---------- Vote (input pilihan siswa) -------------------------------
+
+    /** Siswa yang boleh memberi dan menerima pilihan pada satu kegiatan. */
+    public record Peserta(long id, String nis, String nama) {
+        @Override public String toString() { return nama; }
+    }
+
+    public static List<Peserta> peserta(long idSosiometri) throws Exception {
+        return Db.query("""
+                select s.id_siswa, s.nis, s.nama_siswa
+                  from public.tb_siswa_kelas sk
+                  join public.tb_siswa s on s.id_siswa = sk.id_siswa
+                 where sk.id_kelas_ajaran =
+                       (select id_kelas_ajaran from public.tb_sosiometri where id_sosiometri = ?)
+                   and sk.status = 'AKTIF' and s.status_siswa = 'AKTIF'
+                 order by s.nama_siswa
+                """, rs -> new Peserta(
+                        rs.getLong("id_siswa"),
+                        rs.getString("nis"),
+                        rs.getString("nama_siswa")),
+                idSosiometri);
+    }
+
+    /** Id siswa yang sudah dipilih oleh seorang pemilih pada satu kegiatan. */
+    public static List<Long> pilihanPemilih(long idSosiometri, long idPemilih) throws Exception {
+        return Db.query("""
+                select p.id_siswa_dipilih
+                  from public.tb_sosiometri_pilihan p
+                  join public.tb_sosiometri_jawaban j on j.id_jawaban = p.id_jawaban
+                  join public.tb_sosiometri_pertanyaan q on q.id_pertanyaan = j.id_pertanyaan
+                 where q.id_sosiometri = ? and j.id_siswa = ?
+                 order by p.id_siswa_dipilih
+                """, rs -> rs.getLong(1), idSosiometri, idPemilih);
+    }
+
+    /** Simpan vote satu pemilih; pilihan lama diganti dalam satu transaksi. */
+    public static void simpanVote(long idPertanyaan, long idPemilih, List<Long> idDipilih,
+                                  String alasan) throws Exception {
+        if (idDipilih == null || idDipilih.isEmpty())
+            throw new IllegalStateException("Pilih minimal satu teman sebelum menyimpan vote.");
+
+        try (Connection c = Db.koneksi()) {
+            c.setAutoCommit(false);
+            try {
+                long idJawaban = cariJawaban(c, idPertanyaan, idPemilih);
+                if (idJawaban == 0) {
+                    idJawaban = buatJawaban(c, idPertanyaan, idPemilih);
+                } else {
+                    perbarui(c, "update public.tb_sosiometri_jawaban set tanggal_jawab = now()"
+                            + " where id_jawaban = ?", idJawaban);
+                    perbarui(c, "delete from public.tb_sosiometri_pilihan where id_jawaban = ?",
+                            idJawaban);
+                }
+                String catatan = alasan == null || alasan.isBlank() ? null : alasan.trim();
+                try (PreparedStatement ps = c.prepareStatement("""
+                        insert into public.tb_sosiometri_pilihan
+                            (id_jawaban, id_siswa_dipilih, alasan_pilihan)
+                        values (?, ?, ?)
+                        """)) {
+                    for (Long id : idDipilih) {
+                        ps.setLong(1, idJawaban);
+                        ps.setLong(2, id);
+                        ps.setString(3, catatan);
+                        ps.addBatch();
+                    }
+                    ps.executeBatch();
+                }
+                c.commit();
+            } catch (Exception e) {
+                c.rollback();
+                throw e;
+            } finally {
+                c.setAutoCommit(true);
+            }
+        }
+    }
+
+    /** Hapus seluruh vote seorang siswa pada satu kegiatan. */
+    public static int hapusVoteSiswa(long idSosiometri, long idPemilih) throws Exception {
+        return Db.perbarui("""
+                delete from public.tb_sosiometri_jawaban
+                 where id_siswa = ?
+                   and id_pertanyaan in (select id_pertanyaan
+                                           from public.tb_sosiometri_pertanyaan
+                                          where id_sosiometri = ?)
+                """, idPemilih, idSosiometri);
+    }
+
+    private static long cariJawaban(Connection c, long idPertanyaan, long idPemilih)
+            throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("""
+                select id_jawaban from public.tb_sosiometri_jawaban
+                 where id_pertanyaan = ? and id_siswa = ?
+                """)) {
+            ps.setLong(1, idPertanyaan);
+            ps.setLong(2, idPemilih);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong(1) : 0L;
+            }
+        }
+    }
+
+    private static long buatJawaban(Connection c, long idPertanyaan, long idPemilih)
+            throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("""
+                insert into public.tb_sosiometri_jawaban (id_pertanyaan, id_siswa)
+                values (?, ?)
+                returning id_jawaban
+                """)) {
+            ps.setLong(1, idPertanyaan);
+            ps.setLong(2, idPemilih);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getLong(1);
+            }
+        }
+    }
+
+    private static void perbarui(Connection c, String sql, long id) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ps.executeUpdate();
+        }
     }
 
     // ---------- Kegiatan -------------------------------------------------

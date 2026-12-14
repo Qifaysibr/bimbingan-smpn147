@@ -26,6 +26,9 @@ public class DiagramSosiometriActivity extends AppCompatActivity {
     private static final String EXTRA_NAMA = "extra_nama";
 
     private SosiometriView diagram;
+    private TextView tvRingkasan;
+    private long idKegiatan;
+    private String namaKegiatan;
 
     public static void mulai(Context c, long idSosiometri, String nama) {
         Intent i = new Intent(c, DiagramSosiometriActivity.class);
@@ -39,23 +42,34 @@ public class DiagramSosiometriActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sosiometri_diagram);
 
-        String nama = getIntent().getStringExtra(EXTRA_NAMA);
+        namaKegiatan = getIntent().getStringExtra(EXTRA_NAMA);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle(R.string.sosiometri_diagram);
-        toolbar.setSubtitle(nama == null ? null : nama);
+        toolbar.setSubtitle(namaKegiatan);
         toolbar.setNavigationOnClickListener(v -> finish());
 
         diagram = findViewById(R.id.sosiometri);
-        TextView tvRingkasan = findViewById(R.id.tvRingkasan);
-        long idKegiatan = getIntent().getLongExtra(EXTRA_ID, 0);
-        muat(idKegiatan, tvRingkasan);
+        tvRingkasan = findViewById(R.id.tvRingkasan);
+        idKegiatan = getIntent().getLongExtra(EXTRA_ID, 0);
+
+        // Tombol input vote untuk kegiatan ini.
+        findViewById(R.id.btnVote).setOnClickListener(v ->
+                VoteSosiometriActivity.mulai(this, idKegiatan, namaKegiatan));
     }
 
-    private void muat(long id, TextView tvRingkasan) {
-        Db.jalankan(() -> RepositoriSosiometri.hasil(id),
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Dimuat ulang saat kembali dari layar vote agar diagram ikut segar.
+        muat();
+    }
+
+    private void muat() {
+        Db.jalankan(() -> RepositoriSosiometri.hasil(idKegiatan),
                 new Db.Selesai<RepositoriSosiometri.HasilSosiometri>() {
                     @Override
                     public void selesai(RepositoriSosiometri.HasilSosiometri hasil) {
+                        if (isFinishing()) return;
                         diagram.setHasil(hasil.node(), hasil.edge());
                         tvRingkasan.setText(ringkas(hasil));
                     }

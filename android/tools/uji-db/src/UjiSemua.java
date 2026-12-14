@@ -72,6 +72,17 @@ public class UjiSemua {
                 var p = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.pertanyaan(idKeg);
                 return p == null ? "null" : p.kriteria() + "/maks " + p.maksimal();
             });
+            uji("sosiometri:peserta", () -> {
+                var p = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.peserta(idKeg);
+                return p.size() + " peserta, pertama: " + (p.isEmpty() ? "-" : p.get(0).nama());
+            });
+            uji("sosiometri:pilihanPemilih", () -> {
+                var orang = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.peserta(idKeg);
+                if (orang.isEmpty()) return "tidak ada peserta";
+                var dipilih = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri
+                        .pilihanPemilih(idKeg, orang.get(0).id());
+                return orang.get(0).nama() + " memilih " + dipilih.size() + " teman";
+            });
             uji("sosiometri:hasil(isi)", () -> {
                 var hasil = com.smpn147.bimbingan.mobile.db.RepositoriSosiometri.hasil(idKeg);
                 long maks = hasil.node().stream().mapToLong(n -> n.diterima()).max().orElse(0);
