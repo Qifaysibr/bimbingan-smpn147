@@ -49,6 +49,8 @@ public class VoteSosiometriPage extends JPanel implements Page {
             FormKit.combo(new ArrayList<KegiatanSosiometri>());
     private final JComboBox<PesertaSosiometri> pemilih =
             FormKit.combo(new ArrayList<PesertaSosiometri>());
+    private final JComboBox<PertanyaanSosiometri> jenis =
+            FormKit.combo(new ArrayList<PertanyaanSosiometri>());
     private final JTextField alasan = FormKit.field();
     private final PlaceholderTextField cari = new PlaceholderTextField();
     private final PlaceholderTextField cariVote = new PlaceholderTextField();
@@ -64,9 +66,11 @@ public class VoteSosiometriPage extends JPanel implements Page {
     private final List<PesertaSosiometri> peserta = new ArrayList<>();
 
     private final DefaultTableModel modelVote = Ui.model(
-            new String[]{"Pemilih", "Memilih", "Alasan", "Waktu"});
+            new String[]{"Pemilih", "Pertanyaan", "Memilih", "Alasan", "Waktu"});
     private final JTable tabelVote = Ui.table(modelVote, 30);
     private final List<VoteSosiometri> dataVote = new ArrayList<>();
+    /** Baris yang sedang tampil di tabel (setelah pencarian), sejajar dengan modelVote. */
+    private final List<VoteSosiometri> barisVote = new ArrayList<>();
 
     private PertanyaanSosiometri pertanyaan;
     private boolean memuat;
@@ -88,6 +92,13 @@ public class VoteSosiometriPage extends JPanel implements Page {
         pemilih.addActionListener(e -> {
             if (!memuat) {
                 susunDaftarTeman();
+                tampilkanPilihanTersimpan();
+            }
+        });
+        jenis.addActionListener(e -> {
+            if (!memuat) {
+                pertanyaan = (PertanyaanSosiometri) jenis.getSelectedItem();
+                perbaruiInfo();
                 tampilkanPilihanTersimpan();
             }
         });
@@ -155,7 +166,8 @@ public class VoteSosiometriPage extends JPanel implements Page {
 
         FormKit.FormGrid grid = new FormKit.FormGrid(1);
         grid.add("Siswa pemilih", pemilih);
-        grid.add("Alasan (opsional)", alasan);
+        grid.add("Pertanyaan", jenis);
+        grid.add("Alasan (untuk teman yang dicentang)", alasan);
         isi.add(grid, BorderLayout.CENTER);
 
         JPanel bawah = Ui.panel(new BorderLayout(0, 8));
@@ -173,8 +185,9 @@ public class VoteSosiometriPage extends JPanel implements Page {
         bawah.add(aksi, BorderLayout.CENTER);
         isi.add(bawah, BorderLayout.SOUTH);
 
-        JLabel petunjuk = Ui.label("Satu siswa boleh memilih beberapa teman "
-                + "sesuai batas maksimal pilihan kegiatan.", 9.5, Font.PLAIN, Theme.MUTED);
+        JLabel petunjuk = Ui.label("Simpan vote untuk tiap pertanyaan satu per satu. "
+                + "Alasan per teman bisa diubah di tabel bawah.",
+                9.5, Font.PLAIN, Theme.MUTED);
         petunjuk.setBorder(new EmptyBorder(6, 2, 0, 0));
 
         JPanel kartu = FormKit.card("Langkah 1 - Pilih Pemilih", Icons.Type.USER,
@@ -231,9 +244,12 @@ public class VoteSosiometriPage extends JPanel implements Page {
         bungkus.add(scroll, BorderLayout.CENTER);
         isi.add(bungkus, BorderLayout.CENTER);
 
+        AppButton ubahAlasan = FormKit.secondary("Ubah alasan", Icons.Type.EDIT);
+        ubahAlasan.addActionListener(e -> ubahAlasanTerpilih());
         AppButton hapus = FormKit.danger("Hapus vote terpilih", Icons.Type.TRASH);
         hapus.addActionListener(e -> hapusVoteTerpilih());
         JPanel aksi = Ui.panel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        aksi.add(ubahAlasan);
         aksi.add(hapus);
         isi.add(aksi, BorderLayout.SOUTH);
 
@@ -278,6 +294,7 @@ public class VoteSosiometriPage extends JPanel implements Page {
             peserta.clear();
             daftarTeman.removeAll();
             pertanyaan = null;
+            jenis.removeAllItems();
 
             KegiatanSosiometri k = (KegiatanSosiometri) kegiatan.getSelectedItem();
             if (k == null) {
@@ -290,7 +307,10 @@ public class VoteSosiometriPage extends JPanel implements Page {
                 return;
             }
 
-            pertanyaan = SosiometriDao.pertanyaan(k.id());
+            for (PertanyaanSosiometri q : SosiometriDao.pertanyaanSemua(k.id())) {
+                jenis.addItem(q);
+            }
+            pertanyaan = (PertanyaanSosiometri) jenis.getSelectedItem();
             peserta.addAll(SosiometriDao.peserta(k.id()));
 
             pemilih.removeAllItems();
@@ -298,14 +318,7 @@ public class VoteSosiometriPage extends JPanel implements Page {
                 pemilih.addItem(p);
             }
 
-            if (pertanyaan == null) {
-                infoKegiatan.setText(k.nama() + " - " + k.kelas()
-                        + " - kegiatan ini belum punya pertanyaan, vote belum bisa dicatat.");
-            } else {
-                infoKegiatan.setText(k.nama() + " - " + k.kelas() + " - "
-                        + "maksimal " + pertanyaan.maksimal() + " pilihan - status "
-                        + k.status() + " - " + peserta.size() + " siswa peserta.");
-            }
+            perbaruiInfo();
             susunDaftarTeman();
             tampilkanPilihanTersimpan();
         } catch (RuntimeException e) {
@@ -313,6 +326,23 @@ public class VoteSosiometriPage extends JPanel implements Page {
         } finally {
             memuat = false;
         }
+    }
+
+    private void perbaruiInfo() {
+        KegiatanSosiometri k = (KegiatanSosiometri) kegiatan.getSelectedItem();
+        if (k == null) {
+            return;
+        }
+        if (pertanyaan == null) {
+            infoKegiatan.setText(k.nama() + " - " + k.kelas()
+                    + " - kegiatan ini belum punya pertanyaan, vote belum bisa dicatat.");
+        } else {
+            infoKegiatan.setText(k.nama() + " - " + k.kelas() + " - " + pertanyaan.kriteria()
+                    + " (" + pertanyaan.labelJenis().toLowerCase() + "): \""
+                    + pertanyaan.pertanyaan() + "\" (maks " + pertanyaan.maksimal()
+                    + ") - status " + k.status() + " - " + peserta.size() + " siswa.");
+        }
+        perbaruiTampilan();
     }
 
     private void susunDaftarTeman() {
@@ -369,8 +399,8 @@ public class VoteSosiometriPage extends JPanel implements Page {
         int maksimal = pertanyaan == null ? 0 : pertanyaan.maksimal();
         if (box.isSelected() && maksimal > 0 && jumlahTerpilih() > maksimal) {
             box.setSelected(false);
-            CrudPageSupport.info(this, "Maksimal " + maksimal
-                    + " pilihan untuk kegiatan ini. Lepas salah satu pilihan dulu.");
+            CrudPageSupport.info(this, "Maksimal " + maksimal + " teman untuk \""
+                    + pertanyaan.kriteria() + "\". Lepas salah satu pilihan dulu.");
         }
         perbaruiTampilan();
     }
@@ -395,11 +425,12 @@ public class VoteSosiometriPage extends JPanel implements Page {
             return;
         }
         try {
-            List<Long> tersimpan = SosiometriDao.pilihanPemilih(k.id(), p.id());
+            List<Long> tersimpan = SosiometriDao.pilihanPemilihPertanyaan(pertanyaan.id(), p.id());
             kotak.forEach((id, box) -> box.setSelected(tersimpan.contains(id)));
+            String label = "\"" + pertanyaan.kriteria() + "\"";
             statusPemilih.setText(tersimpan.isEmpty()
-                    ? p.nama() + " belum pernah memilih."
-                    : p.nama() + " sudah memilih " + tersimpan.size() + " teman.");
+                    ? p.nama() + " belum menjawab " + label + "."
+                    : p.nama() + " sudah memilih " + tersimpan.size() + " teman untuk " + label + ".");
             perbaruiTampilan();
         } catch (RuntimeException e) {
             CrudPageSupport.galat(this, e);
@@ -409,6 +440,7 @@ public class VoteSosiometriPage extends JPanel implements Page {
     private void muatVote() {
         modelVote.setRowCount(0);
         dataVote.clear();
+        barisVote.clear();
         KegiatanSosiometri k = (KegiatanSosiometri) kegiatan.getSelectedItem();
         if (k == null) {
             return;
@@ -421,7 +453,9 @@ public class VoteSosiometriPage extends JPanel implements Page {
                         && !v.dipilih().toLowerCase().contains(kunci)) {
                     continue;
                 }
-                modelVote.addRow(new Object[]{v.pemilih(), v.dipilih(),
+                barisVote.add(v);
+                modelVote.addRow(new Object[]{v.pemilih(),
+                    v.kriteria() + " (" + v.labelJenis().toLowerCase() + ")", v.dipilih(),
                     v.alasan() == null || v.alasan().isBlank() ? "-" : v.alasan(), v.waktu()});
             }
         } catch (RuntimeException e) {
@@ -452,13 +486,18 @@ public class VoteSosiometriPage extends JPanel implements Page {
             CrudPageSupport.info(this, "Centang minimal satu teman terlebih dahulu.");
             return;
         }
+        if (alasan.getText().isBlank() && !CrudPageSupport.konfirmasi(this,
+                "Alasan masih kosong. Tetap simpan? (Alasan bisa diisi nanti lewat tombol "
+                + "Ubah alasan.)")) {
+            return;
+        }
         try {
             SosiometriDao.simpanVote(pertanyaan.id(), p.id(), dipilih, alasan.getText());
             muatVote();
             tampilkanPilihanTersimpan();
             CrudPageSupport.info(this, "Vote " + p.nama() + " tersimpan: "
-                    + dipilih.size() + " teman. Buka menu Diagram Sosiometri untuk melihat "
-                    + "hubungannya.");
+                    + dipilih.size() + " teman untuk \"" + pertanyaan.kriteria()
+                    + "\". Buka menu Diagram Sosiometri untuk melihat hubungannya.");
         } catch (RuntimeException e) {
             CrudPageSupport.galat(this, e);
         }
@@ -487,11 +526,11 @@ public class VoteSosiometriPage extends JPanel implements Page {
 
     private void hapusVoteTerpilih() {
         int baris = tabelVote.getSelectedRow();
-        if (baris < 0 || baris >= dataVote.size()) {
+        if (baris < 0 || baris >= barisVote.size()) {
             CrudPageSupport.info(this, "Pilih satu baris vote pada tabel terlebih dahulu.");
             return;
         }
-        VoteSosiometri v = dataVote.get(baris);
+        VoteSosiometri v = barisVote.get(tabelVote.convertRowIndexToModel(baris));
         if (!CrudPageSupport.konfirmasi(this, "Hapus vote " + v.pemilih()
                 + " -> " + v.dipilih() + "?")) {
             return;
@@ -500,6 +539,33 @@ public class VoteSosiometriPage extends JPanel implements Page {
             SosiometriDao.hapusVote(v.id());
             muatVote();
             tampilkanPilihanTersimpan();
+        } catch (RuntimeException e) {
+            CrudPageSupport.galat(this, e);
+        }
+    }
+
+    private void ubahAlasanTerpilih() {
+        int baris = tabelVote.getSelectedRow();
+        if (baris < 0 || baris >= barisVote.size()) {
+            CrudPageSupport.info(this, "Pilih satu baris vote pada tabel terlebih dahulu.");
+            return;
+        }
+        VoteSosiometri v = barisVote.get(tabelVote.convertRowIndexToModel(baris));
+        Object hasil = javax.swing.JOptionPane.showInputDialog(this,
+                v.pemilih() + " -> " + v.dipilih() + " (" + v.kriteria() + ")\n"
+                + "Alasan:", "Ubah alasan", javax.swing.JOptionPane.PLAIN_MESSAGE, null, null,
+                v.alasan() == null ? "" : v.alasan());
+        if (hasil == null) {
+            return;
+        }
+        String teks = hasil.toString().trim();
+        if (teks.length() > 300) {
+            CrudPageSupport.info(this, "Alasan maksimal 300 karakter.");
+            return;
+        }
+        try {
+            SosiometriDao.ubahAlasan(v.id(), teks);
+            muatVote();
         } catch (RuntimeException e) {
             CrudPageSupport.galat(this, e);
         }

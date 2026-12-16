@@ -30,7 +30,7 @@ public class GraphPanel extends JPanel {
     private static final double LOGIC_H = 274;
 
     private enum Style {
-        POPULAR, MUTUAL, NORMAL, UNSELECTED, SMALL
+        POPULAR, MUTUAL, NORMAL, UNSELECTED, SMALL, REJECTED
     }
 
     private static final class Node {
@@ -52,8 +52,11 @@ public class GraphPanel extends JPanel {
         }
     }
 
-    private record Edge(int from, int to, boolean mutual) {
+    private record Edge(int from, int to, boolean mutual, boolean negatif) {
 
+        Edge(int from, int to, boolean mutual) {
+            this(from, to, mutual, false);
+        }
     }
 
     private final List<Node> nodes = new ArrayList<>();
@@ -103,6 +106,8 @@ public class GraphPanel extends JPanel {
         box.setBorder(new EmptyBorder(6, 9, 6, 9));
         box.add(Ui.legendRow(Ui.line(Theme.SUCCESS), "Timbal balik"));
         box.add(Ui.legendRow(Ui.line(Theme.SLATE_400), "Satu arah"));
+        box.add(Ui.legendRow(Ui.line(Theme.DANGER), "Tidak disukai"));
+        box.add(Ui.legendRow(Ui.dot(Theme.DANGER, false), "Ditolak"));
         box.add(Ui.legendRow(Ui.dot(Theme.SLATE_300, true), "Belum dipilih"));
         box.add(Ui.legendRow(Ui.dot(Theme.PRIMARY, false), "Populer"));
 
@@ -117,11 +122,36 @@ public class GraphPanel extends JPanel {
      * Isi diagram dari data sosiometri sungguhan.
      *
      * @param peserta   daftar nama siswa peserta kegiatan (boleh kosong)
-     * @param pilihan   baris {nama pemilih, nama dipilih, jumlah}
+     * @param pilihan   baris {nama pemilih, nama dipilih, jumlah, jenis}; jenis "NEGATIF"
+     *                  berarti tidak disukai (kolom jenis boleh tidak ada = disukai)
      */
-    public void setData(List<String> peserta, List<Object[]> pilihan) {
+    public void setData(List<String> peserta, List<Object[]> semuaPilihan) {
         nodes.clear();
         edges.clear();
+
+        List<Object[]> pilihan = new ArrayList<>();
+        List<Object[]> penolakan = new ArrayList<>();
+        Map<String, Integer> ditolak = new HashMap<>();
+        if (semuaPilihan != null) {
+            for (Object[] baris : semuaPilihan) {
+                if (baris.length < 2 || baris[0] == null || baris[1] == null) {
+                    continue;
+                }
+                if (baris.length > 3 && "NEGATIF".equals(String.valueOf(baris[3]))) {
+                    penolakan.add(baris);
+                    ditolak.merge(baris[1].toString(), 1, Integer::sum);
+                } else {
+                    pilihan.add(baris);
+                }
+            }
+        }
+        for (Object[] baris : penolakan) {
+            // siswa yang hanya muncul di pilihan "tidak disukai" tetap digambar
+            if (peserta == null || !peserta.contains(baris[0].toString())
+                    || !peserta.contains(baris[1].toString())) {
+                pilihan.add(new Object[]{baris[0], baris[1], 0, "NOL"});
+            }
+        }
 
         Set<String> nama = new LinkedHashSet<>();
         if (peserta != null) {
@@ -137,7 +167,9 @@ public class GraphPanel extends JPanel {
                 String ke = baris[1].toString();
                 nama.add(dari);
                 nama.add(ke);
-                dipilih.merge(ke, 1, Integer::sum);
+                if (!"NOL".equals(baris.length > 3 ? baris[3] : null)) {
+                    dipilih.merge(ke, 1, Integer::sum);
+                }
             }
         }
         // Siswa yang terlibat vote didahulukan supaya garis hubungan antar siswa
@@ -162,10 +194,9 @@ public class GraphPanel extends JPanel {
         for (int i = 0; i < daftar.size(); i++) {
             indeks.put(daftar.get(i), i);
         }
-        if (pilihan != null) {
-            for (Object[] baris : pilihan) {
-                String ke = baris[1].toString();
-                dipilih.merge(ke, 1, Integer::sum);
+        for (Object[] baris : pilihan) {
+            if (!"NOL".equals(baris.length > 3 ? baris[3] : null)) {
+                dipilih.merge(baris[1].toString(), 1, Integer::sum);
             }
         }
         int maksimal = dipilih.values().stream().mapToInt(Integer::intValue).max().orElse(0);
@@ -181,6 +212,8 @@ public class GraphPanel extends JPanel {
             Style gaya;
             if (maksimal > 0 && jumlah == maksimal) {
                 gaya = Style.POPULAR;
+            } else if (jumlah == 0 && ditolak.getOrDefault(daftar.get(i), 0) > 0) {
+                gaya = Style.REJECTED;
             } else if (jumlah == 0) {
                 gaya = Style.UNSELECTED;
             } else {
@@ -190,12 +223,15 @@ public class GraphPanel extends JPanel {
             nodes.add(new Node(namaPendek(daftar.get(i)), inisial(daftar.get(i)), x, y, radius, gaya));
         }
 
-        if (pilihan != null) {
+        {
             Set<String> pasangan = new java.util.HashSet<>();
             for (Object[] baris : pilihan) {
                 pasangan.add(baris[0] + "->" + baris[1]);
             }
             for (Object[] baris : pilihan) {
+                if ("NOL".equals(baris.length > 3 ? baris[3] : null)) {
+                    continue;
+                }
                 Integer dari = indeks.get(baris[0].toString());
                 Integer ke = indeks.get(baris[1].toString());
                 if (dari == null || ke == null || dari.equals(ke)) {
@@ -206,6 +242,14 @@ public class GraphPanel extends JPanel {
                     continue;
                 }
                 edges.add(new Edge(dari, ke, timbalBalik));
+            }
+            for (Object[] baris : penolakan) {
+                Integer dari = indeks.get(baris[0].toString());
+                Integer ke = indeks.get(baris[1].toString());
+                if (dari == null || ke == null || dari.equals(ke)) {
+                    continue;
+                }
+                edges.add(new Edge(dari, ke, false, true));
             }
         }
         repaint();
@@ -307,7 +351,7 @@ public class GraphPanel extends JPanel {
         double ux = dx / length;
         double uy = dy / length;
 
-        double offset = edge.mutual() ? 2.6 : 0;
+        double offset = edge.mutual() ? 2.6 : (edge.negatif() ? -3.2 : 0);
         double px = -uy * offset;
         double py = ux * offset;
 
@@ -316,10 +360,16 @@ public class GraphPanel extends JPanel {
         double endX = to.x - ux * (to.radius + 4) + px;
         double endY = to.y - uy * (to.radius + 4) + py;
 
-        Color color = edge.mutual() ? Theme.SUCCESS : Theme.SLATE_400;
+        Color color = edge.negatif() ? Theme.DANGER
+                : edge.mutual() ? Theme.SUCCESS : Theme.SLATE_400;
         g2.setColor(color);
-        g2.setStroke(new BasicStroke(edge.mutual() ? 1.8f : 1.5f,
-                BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (edge.negatif()) {
+            g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND,
+                    1f, new float[]{5f, 4f}, 0f));
+        } else {
+            g2.setStroke(new BasicStroke(edge.mutual() ? 1.8f : 1.5f,
+                    BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        }
         g2.draw(new Line2D.Double(startX, startY, endX, endY));
 
         double angle = Math.atan2(endY - startY, endX - startX);
@@ -356,6 +406,11 @@ public class GraphPanel extends JPanel {
                 textColor = Color.WHITE;
             }
             case MUTUAL -> border = Theme.SUCCESS;
+            case REJECTED -> {
+                fill = Theme.RED_TINT_2;
+                border = Theme.DANGER;
+                textColor = Theme.DANGER_DARK;
+            }
             case UNSELECTED -> {
                 fill = Theme.SOFT_BG;
                 border = Theme.SLATE_300;

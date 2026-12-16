@@ -122,14 +122,15 @@ ditambahkan bila belum ada.
 | Menu | Isi |
 | --- | --- |
 | **Dashboard** | 5 kartu statistik, catatan perilaku terbaru, siswa per kelas, siswa perlu perhatian |
-| **Data Siswa** | CRUD siswa + penempatan kelas per tahun ajaran, pencarian, dialog detail (profil, perilaku, bimbingan, sosiometri) |
-| **Data Kelas** | CRUD kelas, wali kelas, tahun ajaran; kelas dengan siswa aktif tidak bisa dihapus |
+| **Data Siswa** | CRUD siswa + penempatan kelas per tahun ajaran, pencarian, dialog detail (profil, perilaku, bimbingan, sosiometri); **Impor Excel/CSV** massal (template, pratinjau, NIS lama diperbarui, kelas dibuat otomatis) |
+| **Data Kelas** | CRUD kelas, wali kelas, tahun ajaran; kelas dengan siswa aktif tidak bisa dihapus; tombol **Tahun ajaran aktif** untuk membuat/mengganti tahun ajaran |
 | **Data Guru** | CRUD guru/tenaga kependidikan (NIP unik, status aktif) |
 | **Status Perilaku** | Master kategori POSITIF / PEMANTAUAN |
 | **Pencatatan Perilaku** | Input catatan perilaku + filter kelas/kategori/pencarian |
 | **Bimbingan Siswa** | Sesi konseling (rahasia), nomor otomatis `BIM-YYYY-NNN`, hanya Admin & Guru BK |
-| **Sosiometri** | CRUD kegiatan + pertanyaan, ubah status, rekap "dipilih sebanyak" |
+| **Sosiometri** | CRUD kegiatan dengan **daftar pertanyaan tanpa batas** (masing-masing disukai / tidak disukai), ubah status, rekap disukai/tidak disukai + keterangan (bintang, ditolak, terisolasi) |
 | **Vote Sosiometri** | Input pilihan siswa (pemilih, cari teman, centang maksimal sesuai kegiatan), daftar vote tercatat, hapus/kosongkan vote |
+| **Vote lewat web** | Siswa mengisi angket sendiri di HP memakai kode pribadi; data langsung masuk ke tabel vote. Tombol **Kode vote web** di halaman Sosiometri untuk membuat, mengganti, dan mencetak kartu kode. Panduan: `web-vote/PANDUAN.md` |
 | **Diagram Sosiometri** | Diagram jaringan dari data sungguhan (garis muncul dari vote), zoom, cetak, ekspor PNG |
 | **Laporan** | Filter kelas/kategori/tanggal, ringkasan, cetak tabel, ekspor CSV |
 
@@ -158,7 +159,11 @@ bimbingan-smpn147/
 │   ├── 02_seed_demo.sql         # data contoh + 3 akun (bcrypt)
 │   ├── 03_bimbingan_fleksibel.sql  # opsional: bimbingan tanpa guru/jenis
 │   ├── 04_sosiometri_vote.sql   # index + view vw_vote_sosiometri (idempotent)
+│   ├── 05_vote_web.sql          # kode vote + fungsi & role vote_web untuk web vote
+│   ├── 06_sosiometri_suka_tidak.sql # pilihan disukai/tidak disukai + alasan per teman
+│   ├── 07_sosiometri_banyak_pertanyaan.sql # banyak pertanyaan per kegiatan
 │   └── arsip-supabase/          # skema RLS versi Supabase (referensi)
+├── web-vote/                    # web vote siswa (Vercel/Node) + PANDUAN.md
 ├── docs/tangkapan/              # tangkapan layar tiap halaman
 ├── tools/                       # DbCrudTest, RoleTest, UiAudit, CapturePages
 └── src/main/java/com/smpn147/bimbingan/
@@ -166,6 +171,7 @@ bimbingan-smpn147/
     ├── auth/                    # AuthService (bcrypt), Session
     ├── config/                  # AppConfig (.env.local / db.properties)
     ├── db/                      # Db (koneksi, query, transaksi, pesan galat)
+    ├── impor/                   # baca .xlsx/.csv, tulis template .xlsx, impor siswa
     ├── model/                   # record domain
     ├── dao/                     # 8 DAO
     ├── forms/                   # LoginForm, MainShell, pages/
@@ -228,9 +234,9 @@ select application_name, usename, state
 
 ## 9. Pengembangan berikutnya
 
-- [ ] Import siswa massal dari CSV/Excel.
+- [x] Import siswa massal dari Excel/CSV (Data Siswa > Impor Excel).
 - [ ] Ekspor laporan ke PDF.
-- [ ] Pengisian angket sosiometri oleh siswa sendiri.
+- [x] Pengisian angket sosiometri oleh siswa sendiri (lihat `web-vote/PANDUAN.md`).
 - [ ] UI untuk riwayat `tb_status_siswa`.
 - [ ] Manajemen pengguna dari dalam aplikasi (sekarang lewat SQL/SQL Editor).
 - [ ] Manfaatkan Neon branching: branch `dev` untuk percobaan skema (`neon checkout dev --create`).
