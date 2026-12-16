@@ -11,3 +11,15 @@ node_modules/
 # paket Windows (.exe) dan cache build-nya
 dist-exe/
 .cache-exe/
+
+# cadangan saat pindah project Neon (berisi rahasia)
+.env.local.lama
+.neon.lama
+.neon
+
+.vercel
+.env*
+!.env.example
+
+# file cetak Windows (Print to file)
+*.prn

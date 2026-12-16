@@ -2,7 +2,7 @@ package com.smpn147.bimbingan.forms.pages;
 
 import com.smpn147.bimbingan.dao.SosiometriDao;
 import com.smpn147.bimbingan.db.Db;
-import com.smpn147.bimbingan.model.Models.HasilSosiometri;
+import com.smpn147.bimbingan.model.Models.RekapSosiometri;
 import com.smpn147.bimbingan.model.Models.KegiatanSosiometri;
 import com.smpn147.bimbingan.ui.AppButton;
 import com.smpn147.bimbingan.ui.FormKit;
@@ -39,8 +39,10 @@ public class DiagramPage extends JPanel implements Page {
     private final JComboBox<KegiatanSosiometri> kegiatan =
             FormKit.combo(new ArrayList<KegiatanSosiometri>());
     private final GraphPanel grafik = new GraphPanel();
+    private final JComboBox<Object> filter = new JComboBox<>();
+    private boolean memuatFilter;
     private final DefaultTableModel model = Ui.model(
-            new String[]{"Siswa", "NIS", "Kelas", "Kriteria", "Dipilih sebanyak"});
+            new String[]{"Siswa", "NIS", "Disukai", "Tidak disukai", "Keterangan"});
     private final JTable tabel = Ui.table(model, 30);
     private final JLabel keterangan = Ui.label("Pilih kegiatan sosiometri untuk melihat diagram.",
             10, Font.PLAIN, Theme.MUTED);
@@ -54,13 +56,14 @@ public class DiagramPage extends JPanel implements Page {
         add(bangunKontrol(), BorderLayout.NORTH);
 
         JPanel tengah = FormKit.card("Diagram Hubungan Sosial", Icons.Type.NETWORK,
-                "Panah menunjukkan pilihan siswa; hijau berarti timbal balik", grafik);
+                "Panah abu/hijau = disukai (hijau: saling suka); merah putus-putus = tidak disukai",
+                grafik);
         grafik.setPreferredSize(new Dimension(700, 300));
         grafik.setMinimumSize(new Dimension(400, 240));
 
         tabel.setMinimumSize(new Dimension(400, 90));
         JPanel bawah = FormKit.card("Rekap Pilihan", Icons.Type.TABLE,
-                "Jumlah dipilih oleh teman sekelas", tabel);
+                "Berapa kali disukai / tidak disukai teman sekelas", tabel);
 
         javax.swing.JSplitPane split = new javax.swing.JSplitPane(
                 javax.swing.JSplitPane.VERTICAL_SPLIT, tengah, bawah);
@@ -79,8 +82,19 @@ public class DiagramPage extends JPanel implements Page {
         kiri.setOpaque(false);
         kiri.add(Ui.label("Kegiatan", 10, Font.BOLD, Theme.SLATE_600));
         kegiatan.setPreferredSize(new Dimension(300, 32));
-        kegiatan.addActionListener(e -> muatDiagram());
+        kegiatan.addActionListener(e -> {
+            isiFilter();
+            muatDiagram();
+        });
         kiri.add(kegiatan);
+        kiri.add(Ui.label("Pertanyaan", 10, Font.BOLD, Theme.SLATE_600));
+        filter.setPreferredSize(new Dimension(260, 32));
+        filter.addActionListener(e -> {
+            if (!memuatFilter) {
+                muatDiagram();
+            }
+        });
+        kiri.add(filter);
 
         AppButton cetak = FormKit.secondary("Cetak", Icons.Type.PRINTER);
         cetak.addActionListener(e -> cetak());
@@ -124,6 +138,24 @@ public class DiagramPage extends JPanel implements Page {
         }
     }
 
+    private void isiFilter() {
+        memuatFilter = true;
+        try {
+            filter.removeAllItems();
+            filter.addItem("Semua pertanyaan");
+            KegiatanSosiometri k = (KegiatanSosiometri) kegiatan.getSelectedItem();
+            if (k != null) {
+                for (var q : SosiometriDao.pertanyaanSemua(k.id())) {
+                    filter.addItem(q);
+                }
+            }
+        } catch (RuntimeException e) {
+            CrudPageSupport.galat(this, e);
+        } finally {
+            memuatFilter = false;
+        }
+    }
+
     private void muatDiagram() {
         KegiatanSosiometri k = (KegiatanSosiometri) kegiatan.getSelectedItem();
         model.setRowCount(0);
@@ -134,17 +166,25 @@ public class DiagramPage extends JPanel implements Page {
         }
         try {
             List<String> peserta = SosiometriDao.pesertaKegiatan(k.id());
-            List<Object[]> pilihan = SosiometriDao.pilihan(k.id());
-            grafik.setTitle(k.nama() + " - " + k.kelas());
+            Object f = filter.getSelectedItem();
+            long idPertanyaan = f instanceof com.smpn147.bimbingan.model.Models.PertanyaanSosiometri q
+                    ? q.id() : 0;
+            List<Object[]> pilihan = SosiometriDao.pilihan(k.id(), idPertanyaan);
+            grafik.setTitle(k.nama() + " - " + k.kelas()
+                    + (idPertanyaan == 0 ? "" : " - " + ((com.smpn147.bimbingan.model.Models
+                        .PertanyaanSosiometri) f).kriteria()));
             grafik.setData(peserta, pilihan);
 
-            List<HasilSosiometri> hasil = SosiometriDao.hasil(k.id());
-            for (HasilSosiometri h : hasil) {
-                model.addRow(new Object[]{h.nama(), h.nis(), h.kelas(), h.kriteria(),
-                    h.jumlahDipilih() + " kali"});
+            List<RekapSosiometri> rekap = SosiometriDao.rekap(k.id(), idPertanyaan);
+            long maksSuka = rekap.stream().mapToLong(RekapSosiometri::disukai).max().orElse(0);
+            long maksTidak = rekap.stream().mapToLong(RekapSosiometri::tidakDisukai).max().orElse(0);
+            for (RekapSosiometri r : rekap) {
+                model.addRow(new Object[]{r.nama(), r.nis(), r.disukai() + " kali",
+                    r.tidakDisukai() + " kali", r.keterangan(maksSuka, maksTidak)});
             }
-            keterangan.setText(peserta.size() + " siswa peserta, " + pilihan.size()
-                    + " pasangan pilihan tercatat.");
+            long suka = pilihan.stream().filter(b -> !"NEGATIF".equals(b[3])).count();
+            keterangan.setText(peserta.size() + " siswa peserta, " + suka + " pilihan disukai, "
+                    + (pilihan.size() - suka) + " pilihan tidak disukai.");
         } catch (RuntimeException e) {
             CrudPageSupport.galat(this, e);
         }
@@ -216,6 +256,7 @@ public class DiagramPage extends JPanel implements Page {
     @Override
     public void refresh() {
         muatKegiatan();
+        isiFilter();
         muatDiagram();
     }
 }

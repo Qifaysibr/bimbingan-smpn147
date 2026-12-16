@@ -86,11 +86,49 @@ public final class Models {
     }
 
     /** Pertanyaan aktif pada satu kegiatan sosiometri beserta batas pilihan. */
-    public record PertanyaanSosiometri(long id, String kriteria, String pertanyaan, int maksimal) {
+    public record PertanyaanSosiometri(long id, String kriteria, String pertanyaan, int maksimal,
+                                       String jenis) {
+
+        public boolean negatif() {
+            return "NEGATIF".equals(jenis);
+        }
+
+        /** Label singkat jenis pilihan: "Disukai" / "Tidak disukai". */
+        public String labelJenis() {
+            return negatif() ? "Tidak disukai" : "Disukai";
+        }
 
         @Override
         public String toString() {
-            return pertanyaan;
+            return kriteria + "  -  " + labelJenis().toLowerCase() + " (maks " + maksimal + ")";
+        }
+    }
+
+    /** Rekap per siswa pada satu kegiatan: berapa kali disukai dan tidak disukai. */
+    public record RekapSosiometri(long idSiswa, String nis, String nama, long disukai,
+                                  long tidakDisukai) {
+
+        /** Keterangan untuk guru BK, relatif terhadap nilai tertinggi di kelas. */
+        public String keterangan(long maksDisukai, long maksTidakDisukai) {
+            if (disukai == 0 && tidakDisukai == 0) {
+                return "Terisolasi (tidak dipilih)";
+            }
+            if (disukai == 0) {
+                return tidakDisukai == maksTidakDisukai ? "Paling tidak disukai" : "Ditolak";
+            }
+            if (disukai == maksDisukai && tidakDisukai == 0) {
+                return "Paling disukai (bintang)";
+            }
+            if (disukai == maksDisukai) {
+                return "Paling disukai, juga ada yang tidak suka";
+            }
+            if (tidakDisukai > 0 && tidakDisukai == maksTidakDisukai) {
+                return "Paling tidak disukai";
+            }
+            if (tidakDisukai > disukai) {
+                return "Lebih banyak tidak disukai";
+            }
+            return "-";
         }
     }
 
@@ -105,7 +143,11 @@ public final class Models {
 
     /** Satu vote: seorang siswa memilih teman pada kegiatan sosiometri. */
     public record VoteSosiometri(long id, long idPemilih, String pemilih, String dipilih,
-                                 String alasan, String waktu) {
+                                 String alasan, String waktu, String jenis, String kriteria) {
+
+        public String labelJenis() {
+            return "NEGATIF".equals(jenis) ? "Tidak disukai" : "Disukai";
+        }
     }
 
     /** Pengguna yang sedang login (gabungan tb_akun + tb_user + tb_guru). */
@@ -140,6 +182,16 @@ public final class Models {
         @Override
         public String toString() {
             return kodeKelas + " (" + tahun + ")";
+        }
+    }
+
+    /** Kode vote web seorang siswa pada satu kegiatan sosiometri. */
+    public record KodeVote(long idSiswa, String nis, String nama, String kode, boolean sudahVote,
+                           String terakhirDibuka) {
+        /** Kode dengan tanda hubung agar mudah dibaca: ABCD-EF23. */
+        public String kodeTampil() {
+            return kode == null || kode.length() != 8 ? kode
+                    : kode.substring(0, 4) + "-" + kode.substring(4);
         }
     }
 }

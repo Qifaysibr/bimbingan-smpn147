@@ -10,18 +10,20 @@ if [ ! -d build/classes/com ]; then
     exit 1
 fi
 
-# Muat env Neon bila ada, supaya DATABASE_URL tersedia untuk proses Java.
-if [ -f .env.local ]; then
-    set -a
-    # shellcheck disable=SC1091
-    . ./.env.local
-    set +a
-fi
-
-if [ -z "${DATABASE_URL:-}" ] && [ ! -f config/db.properties ]; then
+# Konfigurasi dibaca sendiri oleh aplikasi (AppConfig): .env.local / .env /
+# config/db.properties. File env TIDAK di-source di sini, karena URL Neon berisi
+# '&' yang akan dipotong oleh shell.
+if [ -z "${DATABASE_URL:-}" ] && [ ! -f .env.local ] && [ ! -f .env ] \
+        && [ ! -f config/db.properties ]; then
     echo "Konfigurasi database belum ada." >&2
-    echo "Jalankan 'neon deploy' (membuat .env.local) atau isi config/db.properties." >&2
+    echo "Jalankan 'neon env pull --file .env.local' atau isi config/db.properties." >&2
     exit 1
 fi
 
-exec java -cp "build/classes:lib/*" com.smpn147.bimbingan.App
+# Pemisah classpath: ';' di Windows (Git Bash/MSYS/Cygwin), ':' di Linux/macOS.
+SEP=":"
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) SEP=";" ;;
+esac
+
+exec java -cp "build/classes${SEP}lib/*" com.smpn147.bimbingan.App

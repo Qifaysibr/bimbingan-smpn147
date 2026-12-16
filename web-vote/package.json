@@ -1,0 +1,19 @@
+{
+  "name": "web-vote-sosiometri-smpn147",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web vote sosiometri untuk siswa, terhubung langsung ke database aplikasi BK",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0"
+  }
+}

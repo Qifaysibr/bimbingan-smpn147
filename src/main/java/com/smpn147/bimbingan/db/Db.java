@@ -171,7 +171,8 @@ public final class Db {
                 if (e instanceof RuntimeException re) {
                     throw re;
                 }
-                throw new DbException(e.getMessage(), e);
+                throw new DbException(e instanceof SQLException se ? pesanRamah(se)
+                        : e.getMessage(), e);
             } finally {
                 con.setAutoCommit(autoCommit);
             }
@@ -206,8 +207,19 @@ public final class Db {
      * (jaringan sekolah sering memblokir port 5432, kata sandi sering salah).
      */
     public static String pesanRamah(SQLException e) {
+        // Galat di dalam batch: pesan aslinya ada di getNextException().
+        if (e instanceof java.sql.BatchUpdateException && e.getNextException() != null) {
+            e = e.getNextException();
+        }
         String sqlState = e.getSQLState() == null ? "" : e.getSQLState();
         String pesan = e.getMessage() == null ? "" : e.getMessage();
+
+        // RAISE EXCEPTION dari trigger/fungsi database: tampilkan kalimatnya saja.
+        if (sqlState.equals("P0001")) {
+            String t = pesan.startsWith("ERROR: ") ? pesan.substring(7) : pesan;
+            int baris = t.indexOf('\n');
+            return baris < 0 ? t.trim() : t.substring(0, baris).trim();
+        }
 
         if (pesan.contains("The connection attempt failed")
                 || pesan.contains("Connection refused")
@@ -224,6 +236,25 @@ public final class Db {
         }
         if (sqlState.equals("28000")) {
             return "Akses database ditolak. Periksa pengguna pada config/db.properties.";
+        }
+        if (pesan.contains("uq_kriteria_per_kegiatan")) {
+            return "Kriteria pertanyaan tidak boleh sama dalam satu kegiatan.";
+        }
+        if ((sqlState.equals("42703") || sqlState.equals("42P01") || sqlState.equals("42704"))
+                && (pesan.contains("urutan") || pesan.contains("vw_rekap_per_pertanyaan"))) {
+            return "Fitur banyak pertanyaan belum dipasang di database. "
+                    + "Jalankan sql/07_sosiometri_banyak_pertanyaan.sql di Neon SQL Editor.";
+        }
+        if ((sqlState.equals("42703") || sqlState.equals("42P01") || sqlState.equals("42704"))
+                && (pesan.contains("jenis_pilihan") || pesan.contains("vw_rekap_sosiometri"))) {
+            return "Fitur sosiometri disukai/tidak disukai belum dipasang di database. "
+                    + "Jalankan sql/06_sosiometri_suka_tidak.sql di Neon SQL Editor.";
+        }
+        if ((sqlState.equals("42883") || sqlState.equals("42P01"))
+                && (pesan.contains("vote_") || pesan.contains("kode_vote")
+                    || pesan.contains("tb_sosiometri_kode"))) {
+            return "Fitur vote web belum dipasang di database. Jalankan "
+                    + "sql/05_vote_web.sql (lihat web-vote/PANDUAN.md).";
         }
         if (sqlState.equals("42P01")) {
             return "Tabel belum dibuat. Jalankan sql/01_schema.sql pada database Neon.";

@@ -112,11 +112,26 @@ public class SiswaPage extends JPanel implements Page {
                 }
             }
         });
-        return CrudPageSupport.kartuDaftar("Daftar Siswa", "Klik dua kali untuk melihat detail",
-                CrudPageSupport.pencarian(cari, "Cari nama, NIS, atau NISN", this::muat, () -> {
+        JPanel barisCari = CrudPageSupport.pencarian(cari, "Cari nama, NIS, atau NISN", this::muat,
+                () -> {
                     cari.setText("");
                     muat();
-                }), tabel);
+                });
+        AppButton impor = FormKit.secondary("Impor Excel", Icons.Type.FILE);
+        impor.setToolTipText("Masukkan banyak siswa sekaligus dari file Excel / CSV");
+        impor.addActionListener(e -> bukaImpor());
+        barisCari.add(impor, BorderLayout.EAST);
+        return CrudPageSupport.kartuDaftar("Daftar Siswa", "Klik dua kali untuk melihat detail",
+                barisCari, tabel);
+    }
+
+    private void bukaImpor() {
+        ImporSiswaDialog dialog = new ImporSiswaDialog(
+                javax.swing.SwingUtilities.getWindowAncestor(this));
+        dialog.setVisible(true);
+        if (dialog.berhasil()) {
+            refresh();
+        }
     }
 
     private void muatKelas() {

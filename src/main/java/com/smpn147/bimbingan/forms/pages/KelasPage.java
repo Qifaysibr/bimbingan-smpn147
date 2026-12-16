@@ -79,11 +79,22 @@ public class KelasPage extends JPanel implements Page {
                 isiFormDariTabel();
             }
         });
-        return CrudPageSupport.kartuDaftar("Daftar Kelas", "Klik baris untuk mengubah data",
-                CrudPageSupport.pencarian(cari, "Cari kode atau nama kelas", this::muat, () -> {
+        javax.swing.JPanel barisCari = CrudPageSupport.pencarian(cari, "Cari kode atau nama kelas",
+                this::muat, () -> {
                     cari.setText("");
                     muat();
-                }), tabel);
+                });
+        com.smpn147.bimbingan.ui.AppButton tahunAjaran = FormKit.secondary("Tahun ajaran aktif",
+                Icons.Type.CALENDAR);
+        tahunAjaran.setToolTipText("Buat atau ganti tahun ajaran & semester yang aktif");
+        tahunAjaran.addActionListener(e -> {
+            if (ImporSiswaDialog.aturTahunAjaran(this)) {
+                refresh();
+            }
+        });
+        barisCari.add(tahunAjaran, java.awt.BorderLayout.EAST);
+        return CrudPageSupport.kartuDaftar("Daftar Kelas", "Klik baris untuk mengubah data",
+                barisCari, tabel);
     }
 
     private void muatReferensi() {

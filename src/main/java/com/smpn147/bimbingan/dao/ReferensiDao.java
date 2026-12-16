@@ -172,6 +172,34 @@ public final class ReferensiDao {
         return list;
     }
 
+    /**
+     * Buat (atau aktifkan) tahun ajaran tahunMulai/tahunMulai+1 semester tertentu
+     * dan jadikan satu-satunya yang aktif. Mengembalikan id-nya.
+     */
+    public static long aktifkanTahunAjaran(int tahunMulai, String semester) {
+        return Db.withTransactionGet(con -> {
+            try (var ps = con.prepareStatement(
+                    "update public.tb_tahun_ajaran set status_aktif = false where status_aktif")) {
+                ps.executeUpdate();
+            }
+            try (var ps = con.prepareStatement("""
+                    insert into public.tb_tahun_ajaran (tahun_mulai, tahun_selesai, semester, status_aktif)
+                    values (?, ?, ?::public.semester_ajaran, true)
+                    on conflict (tahun_mulai, tahun_selesai, semester)
+                    do update set status_aktif = true
+                    returning id_tahun_ajaran
+                    """)) {
+                ps.setInt(1, tahunMulai);
+                ps.setInt(2, tahunMulai + 1);
+                ps.setString(3, semester);
+                try (var rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
+            }
+        });
+    }
+
     static long angka(Object nilai) {
         return nilai instanceof Number n ? n.longValue() : 0L;
     }
