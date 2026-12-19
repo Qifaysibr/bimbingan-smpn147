@@ -1,0 +1,14 @@
+# Identitas sekolah untuk kop surat dan blok tanda tangan laporan cetak.
+# Salin berkas ini menjadi config/sekolah.properties lalu sesuaikan isinya.
+# Semua kunci opsional; yang kosong memakai nilai bawaan di IdentitasSekolah.
+
+sekolah.instansi=PEMERINTAH PROVINSI DAERAH KHUSUS IBUKOTA JAKARTA
+sekolah.dinas=DINAS PENDIDIKAN
+sekolah.nama=SEKOLAH MENENGAH PERTAMA (SMP) NEGERI 147
+sekolah.nama.pendek=SMP Negeri 147 Jakarta
+sekolah.alamat=Jl. Jambore No. 27, RT 004/RW 013, Cibubur, Kec. Ciracas, Jakarta Timur 13720
+sekolah.kontak=Telp. (021) 8719292  |  Email: smp14771@yahoo.com  |  Website: smpn147jkt.sch.id
+sekolah.kota=Jakarta
+sekolah.kepala=Damiri, M.Pd.
+# NIP boleh dikosongkan; laporan akan mencetak garis titik-titik untuk diisi manual.
+sekolah.nip=

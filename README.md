@@ -132,7 +132,22 @@ ditambahkan bila belum ada.
 | **Vote Sosiometri** | Input pilihan siswa (pemilih, cari teman, centang maksimal sesuai kegiatan), daftar vote tercatat, hapus/kosongkan vote |
 | **Vote lewat web** | Siswa mengisi angket sendiri di HP memakai kode pribadi; data langsung masuk ke tabel vote. Tombol **Kode vote web** di halaman Sosiometri untuk membuat, mengganti, dan mencetak kartu kode. Panduan: `web-vote/PANDUAN.md` |
 | **Diagram Sosiometri** | Diagram jaringan dari data sungguhan (garis muncul dari vote), zoom, cetak, ekspor PNG |
-| **Laporan** | Filter kelas/kategori/tanggal, ringkasan, cetak tabel, ekspor CSV |
+| **Laporan** | 4 laporan resmi berkop surat + tanda tangan Kepala Sekolah: perilaku, bimbingan, data siswa, rekap sosiometri; filter, ringkasan, cetak, ekspor PDF/CSV |
+
+Ada **4 jenis laporan resmi** pada menu Laporan, semuanya memakai kop resmi
+**SMP Negeri 147 Jakarta** (Pemerintah Provinsi DKI Jakarta - Dinas Pendidikan),
+tabel yang berpindah halaman otomatis, serta blok tanda tangan **Kepala Sekolah**
+bertanggal Jakarta dengan hari, tanggal, bulan, dan tahun saat laporan dicetak:
+
+1. **Laporan Perilaku Siswa** - catatan positif/pemantauan, tindak lanjut, guru.
+2. **Laporan Bimbingan Siswa** - sesi konseling, jenis layanan, tujuan, tindak lanjut.
+3. **Laporan Data Siswa** - identitas, kelas, status, kontak wali, alamat.
+4. **Laporan Rekap Sosiometri** - jumlah dipilih tiap siswa pada satu kegiatan.
+
+Setiap laporan bisa **dicetak ke printer**, **diekspor ke PDF** (A4 landscape,
+teks vektor, multi-halaman), atau **diekspor ke CSV**. Nama/NIP Kepala Sekolah dan
+baris kop dapat diubah lewat `config/sekolah.properties`
+(contoh: `config/sekolah.properties.example`).
 
 Keamanan:
 
@@ -235,7 +250,7 @@ select application_name, usename, state
 ## 9. Pengembangan berikutnya
 
 - [x] Import siswa massal dari Excel/CSV (Data Siswa > Impor Excel).
-- [ ] Ekspor laporan ke PDF.
+- [x] Ekspor laporan ke PDF (4 jenis laporan, tanpa pustaka tambahan).
 - [x] Pengisian angket sosiometri oleh siswa sendiri (lihat `web-vote/PANDUAN.md`).
 - [ ] UI untuk riwayat `tb_status_siswa`.
 - [ ] Manajemen pengguna dari dalam aplikasi (sekarang lewat SQL/SQL Editor).
